@@ -18,6 +18,8 @@ ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
 import content as C  # noqa: E402
 
+FORM_ENDPOINT = "https://formspree.io/f/mkgjnbnr"  # Formspree form for the signup, contact and project forms (given by Shekelton Dec 27)
+
 PALETTE = next((a for a in sys.argv[1:] if not a.startswith("--")), "chrome")
 LOGO_DIR = ROOT.parent / "4700-enterprises-logo" / "approved"
 TOKENS = ((SRC / "tokens.css") if (SRC / "tokens.css").exists() else (LOGO_DIR / "tokens.css")).read_text()
@@ -1199,7 +1201,7 @@ def build_site(out):
             z.write(out / "assets" / "press" / dst, "logos/" + dst)
     (out / "css" / "site.css").write_text(TOKENS + "\n" + logo_vars(False) + "\n" + CSS)
     (out / "js" / "site.js").write_text(JS)
-    cfg = {"formEndpoint": "", "checkout": False, "email": C.EMAIL}
+    cfg = {"formEndpoint": FORM_ENDPOINT, "checkout": False, "email": C.EMAIL}
     for pid, title, desc in PAGES + [("404", "Page not found | 4700 Enterprises", "Page not found.")]:
         fname = "index.html" if pid == "home" else pid + ".html"
         path = "/" if pid == "home" else "/" + pid
@@ -1270,7 +1272,7 @@ def build_preview(out):
 {footer(m)}
 {CART.replace("POLLINK", m.link("policies"))}
 {sheets()}
-<script>window.SITE_CONFIG = {json.dumps({"formEndpoint": "", "checkout": False, "email": C.EMAIL})};</script>
+<script>window.SITE_CONFIG = {json.dumps({"formEndpoint": FORM_ENDPOINT, "checkout": False, "email": C.EMAIL})};</script>
 <script>{JS}</script>
 <script type="module">{HOT}</script>
 </body>

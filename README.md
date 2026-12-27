@@ -64,7 +64,7 @@ Prices come from the license tiers, so nothing per beat is needed for those. The
 ## Last steps to go live
 1. Repo: done Dec 27. The site is on main in github.com/4700gfx/4700enterprises (the repo is public; switch it to private in GitHub settings if you'd rather keep the code private, Vercel works either way).
 2. Vercel: sign in at vercel.com with GitHub, choose Add New > Project, import 4700gfx/4700enterprises and press Deploy. vercel.json already sets the build (python3 src/build.py --site-only) and output folder (dist). You get a .vercel.app address, and every push to main redeploys.
-3. Forms: make a form endpoint (for example Formspree) and set SITE_CONFIG.formEndpoint in build.py.
+3. Forms: done Dec 27. The signup, contact and project forms send to Shekelton's Formspree form (FORM_ENDPOINT in build.py).
 4. Checkout: create Stripe Payment Links or Checkout for the leases and packs, with file delivery after payment, and set SITE_CONFIG.checkout. Merch orders need a small link from Stripe to Printful's order API (the active Printful store is a manual/API store).
 5. Domain: add the domain at the host, update the DNS records where the domain is registered, and wait for HTTPS.
 6. Stripe review: enter the live address, support phone and statement name in Stripe, then submit the website task (steps in the Stripe draft).
