@@ -549,11 +549,3 @@ HERO = {
 
 # Photos that are black and white files (crops from the Dec 15 designs). On hover they take a holo tint until the color originals arrive.
 BW_PHOTOS = {'artist-baloww', 'artist-biig-geech', 'baloww-outside', 'f-blackmon-don', 'f-cj-ali', 'f-flaco-royale', 'f-suppa', 'f-timothy-branch', 'geech-garden', 'group'}
-
-
-# ---------- CMS ----------
-# Content edited in the CMS (/admin) lives in content/ and replaces the matching values above.
-# See src/cms_content.py for the list. PHOTO_FILES maps photo names to files that aren't .jpg.
-PHOTO_FILES = {}
-from cms_content import apply as _cms_apply  # noqa: E402
-_cms_apply(globals())

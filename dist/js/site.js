@@ -757,3 +757,34 @@
   // preview: every page change replays its hero
   addEventListener('hashchange', () => setTimeout(() => { relines(); watchText(); if (root.classList.contains('ready')) heroes().forEach(h => io ? io.observe(h) : goHero(h)); }, 40));
 }
+
+/* round 9: What we do cards shrink and dim as the next one stacks over them */
+(function () {
+  var wrap = document.querySelector('[data-stack]');
+  if (!wrap || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cards = Array.prototype.slice.call(wrap.querySelectorAll('[data-stk]'));
+  var ticking = false;
+  function update() {
+    ticking = false;
+    for (var i = 0; i < cards.length; i++) {
+      var inner = cards[i].firstElementChild;
+      if (!inner) continue;
+      var next = cards[i + 1];
+      var p = 0;
+      if (next) {
+        var a = cards[i].getBoundingClientRect(), b = next.getBoundingClientRect();
+        var h = a.height || 1;
+        p = Math.max(0, Math.min(1, 1 - (b.top - a.top) / h));
+      }
+      inner.style.setProperty('--s', (1 - 0.06 * p).toFixed(4));
+      inner.style.setProperty('--b', (1 - 0.5 * p).toFixed(4));
+      var r = cards[i].getBoundingClientRect();
+      cards[i].classList.toggle('live', r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.3 && p < 0.5);
+    }
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  addEventListener('hashchange', function () { setTimeout(update, 60); });
+  update();
+})();

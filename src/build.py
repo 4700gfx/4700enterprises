@@ -57,7 +57,7 @@ class Mode:
         if self.preview:
             import base64
             if name not in PHOTO_CACHE:
-                raw = (SRC / "photos" / C.PHOTO_FILES.get(name, name + ".jpg")).read_bytes()
+                raw = (SRC / "photos" / (name + ".jpg")).read_bytes()
                 if name.startswith("cover-"):
                     # the one-file preview carries small covers; dist keeps the full ones
                     import io
@@ -67,11 +67,11 @@ class Mode:
                     raw = buf.getvalue()
                 PHOTO_CACHE[name] = "data:image/jpeg;base64," + base64.b64encode(raw).decode()
             return PHOTO_CACHE[name]
-        return "assets/photos/" + C.PHOTO_FILES.get(name, name + ".jpg")
+        return "assets/photos/" + name + ".jpg"
 
     def audio_attr(self, code):
         a = BEAT_AUDIO.get(code)
-        return f' data-audio="assets/beats/{code}{a.suffix.lower()}"' if a and not self.preview else ""
+        return f' data-audio="assets/beats/{a.name}"' if a and not self.preview else ""
 
     def logo(self, cls="logo", kind="mark"):
         return f'<span class="{cls} lg-{kind}" role="img" aria-label="4700 Enterprises"></span>'
@@ -103,14 +103,6 @@ def load_beats():
                 if a.exists():
                     BEAT_AUDIO[code] = a
                     break
-    # beats added in the CMS (content/beats/, read by src/cms_content.py)
-    have = {b[0] for b, ft in rows}
-    for b, ft, audio in getattr(C, "CMS_BEATS", []):
-        if b[0] in have:
-            continue
-        rows.append((b, ft))
-        if audio:
-            BEAT_AUDIO[b[0]] = audio
     if not rows:
         return list(C.SAMPLE_BEATS), C.SAMPLE_BEATS[1], True
     feat = next((b for b, ft in rows if ft), rows[0][0])
@@ -242,7 +234,7 @@ def htl():
 def cta_band(m):
     return f'''<section class="band grain"><div class="wrap cta-band rv">
   <div><p class="label"><i></i>Work with our team</p><h2 class="display chrome" style="font-size:var(--fs-display-l);margin-top:14px;max-width:16ch">Our producers and engineers work with artists outside the roster too.</h2></div>
-  <a class="circle-btn" href="{m.link("services", "start")}">Start a project<span>↗</span></a>
+  <a class="cta-go" href="{m.link("services", "start")}"><span class="cta-go-t"><span class="roll" data-t="Start a project">Start a project</span></span><span class="cta-go-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></span></a>
 </div></section>'''
 
 
@@ -336,7 +328,8 @@ def page_home(m):
     duo = "".join(f'''<a href="{m.link("roster", a["slug"])}" class="rv" style="--d:{i}">{photo(m, C.ARTIST_PHOTOS[a["slug"]][0], a["name"], tag=f"A-0{i + 1}", tagr="With 4700 since 2023", cap=(a["name"], "Recording artist"))}<span class="arrow" aria-hidden="true"></span></a>''' for i, a in enumerate(C.ARTISTS))
     rows = "".join(f'''<a class="row rv" style="--d:{i}" href="{m.link("roster", s)}">{person_photo(m, s, n)}<div><b>{e(n)}</b><span class="r2">{e(r.split(" · ")[0])}</span></div><span class="r3">{count_for(s)} releases<br>{e(r.split(" · ")[1])}</span><span class="arrow" aria-hidden="true"></span></a>''' for i, (s, n, r, b) in enumerate(C.PRODUCERS))
     acc = "".join(f'''<details class="rv"><summary><span><small>0{i + 1}</small>{e(n)}</span></summary><div class="inner"><div><p>{e(d)}</p><div class="tags">{"".join(f"<span>{e(t)}</span>" for t in C.SERVICE_TAGS[n])}</div></div>{btn("Start a project", m.link("services", "start"), alt=True, sm=True)}</div></details>''' for i, (n, d) in enumerate(C.SERVICES))
-    cards = "".join(f'''<article class="card spot rv" style="--d:{i}"><span class="ix">0{i + 1} / 04</span><p class="k">{e(t)}</p><p class="mute">{e(d)}</p>{btn(b, m.link(*l), alt=True, sm=True)}</article>''' for i, (t, d, b, l) in enumerate(C.WHAT_WE_DO))
+    wwd_ph = ["group", "f-suppa", "baloww-outside", "geech-garden"]
+    cards = "".join(f'''<article class="stk" style="--i:{i}" data-stk><div class="stk-in"><div class="stk-body"><span class="stk-ix">0{i + 1} / 04</span><h3 class="stk-k">{e(t)}</h3><p>{e(d)}</p>{btn(b, m.link(*l), alt=(i % 2 == 1))}</div><figure class="stk-fig{" bw" if wwd_ph[i] in C.BW_PHOTOS else ""}"><img src="{m.photo_src(wwd_ph[i])}" alt="" loading="lazy" decoding="async">{'<span class="tint" aria-hidden="true"></span>' if wwd_ph[i] in C.BW_PHOTOS else ""}</figure><span class="stk-n" aria-hidden="true">0{i + 1}</span></div></article>''' for i, (t, d, b, l) in enumerate(C.WHAT_WE_DO))
     plist = "".join(f'<div><span>{e(n)}<small>{e(d.split(".")[0])}</small></span><b>{e(p)}</b></div>' for n, p, d, x in C.LICENSES)
     code, t, pr, bpm, k, g, ln = FEATURED_BEAT
     a1, a2 = C.ARTIST_PHOTOS["biig-geech"][0], C.ARTIST_PHOTOS["baloww"][0]
@@ -375,7 +368,7 @@ def page_home(m):
 <section class="band grain" aria-labelledby="s1b" data-rail-label="What we do">
   <div class="wrap">
     {sec("02", "What we do", C.HOME_COPY["wwd"][0], C.HOME_COPY["wwd"][1])}
-    <div class="grid g4 wwd">{cards}</div>
+    <div class="stk-wrap" data-stack>{cards}</div>
   </div>
 </section>
 <section class="band grain" aria-labelledby="s2" data-rail-label="Releases">
@@ -1023,8 +1016,8 @@ def build_site(out):
     shutil.copytree(SRC / "photos", out / "assets" / "photos")
     if BEAT_AUDIO:
         (out / "assets" / "beats").mkdir(parents=True, exist_ok=True)
-        for code, a in BEAT_AUDIO.items():
-            shutil.copy(a, out / "assets" / "beats" / (code + a.suffix.lower()))
+        for a in BEAT_AUDIO.values():
+            shutil.copy(a, out / "assets" / "beats" / a.name)
     shutil.copytree(SRC / "assets" / "logo", out / "assets" / "logo")
     facts_txt = "4700 Enterprises press kit\n\nShort description\n" + C.PRESS_SHORT + "\n\nLong description\n" + C.PRESS_LONG + "\n\nFact sheet\n" + "\n".join(f"{k}: {v}" for k, v in C.FACTS) + "\n\nFounders\n" + "\n".join(f"{n}, {r}: {b}" for n, r, b in C.FOUNDERS) + "\n"
     with zipfile.ZipFile(out / "assets" / "press" / "4700-enterprises-press-kit.zip", "w", zipfile.ZIP_DEFLATED) as z:
