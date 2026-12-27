@@ -1823,3 +1823,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .pre-seen .pre { display: none !important; }
 .pre-cur { transition-duration: .75s; }
 .pre.out .pre-cur-a, .pre.out .pre-cur-b { transition-delay: .05s; }
+.bd-cards, .bd-cards[aria-hidden] { height: auto; aspect-ratio: 4 / 3; }
+@media (min-width: 900px) { .bd-cards { height: auto; } }
+.bd-cards span { top: 4%; }
