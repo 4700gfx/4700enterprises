@@ -926,7 +926,7 @@ def cents(p):
 
 
 def page_policies(m):
-    f = dict(C.POLICY_FILL, email=C.EMAIL)
+    f = dict(C.POLICY_FILL, email=C.EMAIL, site=C.SITE_URL.replace("https://", ""))
     toc = ""
     body = ""
     for i, (pid, t, paras) in enumerate(C.POLICIES):
@@ -1070,7 +1070,9 @@ def build_site(out):
     cfg = {"formEndpoint": "", "checkout": False, "email": C.EMAIL}
     for pid, title, desc in PAGES + [("404", "Page not found | 4700 Enterprises", "Page not found.")]:
         fname = "index.html" if pid == "home" else pid + ".html"
-        og = f'''<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="assets/logo/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
+        path = "/" if pid == "home" else "/" + pid
+        canon = f'<link rel="canonical" href="{C.SITE_URL}{path}"><meta property="og:url" content="{C.SITE_URL}{path}">' if pid != "404" else '<meta name="robots" content="noindex">'
+        og = canon + f'''<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="{C.SITE_URL}/assets/logo/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/logo/icon-180.png">'''
         body = BODIES[pid](m) if pid in BODIES else phead(m, "404", "Page not found", "That page isn’t here. Try the home page.") + f'<section class="band"><div class="wrap">{btn("Go home", "index.html")}</div></section>'
         doc = head(title, desc, og) + f'''
@@ -1088,6 +1090,8 @@ def build_site(out):
 </html>
 '''
         (out / fname).write_text(doc)
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'  <url><loc>{C.SITE_URL}{"/" if pid == "home" else "/" + pid}</loc></url>\n' for pid, _, _ in PAGES) + '</urlset>\n')
+    (out / "robots.txt").write_text(f"User-agent: *\nDisallow: /admin/\nSitemap: {C.SITE_URL}/sitemap.xml\n")
 
 
 LOGO_FILES = {"mark-d": "mark-dark.webp", "mark-l": "mark-light.webp", "lockup-d": "lockup-dark.webp", "lockup-l": "lockup-light.webp"}

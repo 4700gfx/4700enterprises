@@ -5,6 +5,7 @@
 
 EMAIL = "publishingfor4700@gmail.com"
 HANDLE = "@4700enterprises"
+SITE_URL = "https://4700enterprises.net"  # the label's domain, confirmed Dec 27, 2026
 
 # Social links. TODO: confirm each before launch.
 # The Dec 20 audit found the YouTube channel; the TikTok account wasn't found then.

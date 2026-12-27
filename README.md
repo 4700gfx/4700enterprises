@@ -44,7 +44,7 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - TikTok stays out of the icons until the handle is confirmed.
 
 ## Still needed from Shekelton
-1. The domain, to confirm the spelling (he typed 4700enteprises.net on Dec 27). Phone (786) 475-3139 and address 7750 Okeechobee Blvd, West Palm Beach, FL 33411 are now on the Contact and Policies pages.
+1. Domain: 4700enterprises.net (confirmed Dec 27), set as SITE_URL in src/content.py for links, the sitemap and robots.txt. Connect it in Vercel (Settings > Domains). Phone (786) 475-3139 and address 7750 Okeechobee Blvd, West Palm Beach, FL 33411 are now on the Contact and Policies pages.
 2. Done Dec 27: Printful produces most items in 2 to 5 business days and covers misprinted, damaged or defective items reported within 30 days of delivery; Stripe takes Visa, Mastercard, American Express and Discover (plus Diners, JCB and UnionPay) on US accounts. Policies page updated.
 3. The beats: preview files named Title - Producer - BPM - Key - Genre (see Adding beats), plus the files buyers download.
 4. Original full-size photos and cover art files, and Miik's photo.
