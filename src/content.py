@@ -539,3 +539,10 @@ APPLE_ARTIST = {
     "biig-geech": "https://music.apple.com/us/artist/biig-geech/1508702002",
     "suppa": "https://music.apple.com/us/artist/suppa/1603677576",
 }
+
+# Home hero copy (Dec 27 round 8). New copy, needs Shekelton's okay. Title lines split on |.
+HERO = {
+    "title": "Made in|South Florida.|Played everywhere.",
+    "rot_lead": "We make",
+    "lead": "Two producers from Miami started 4700 in 2017. Seventy five releases later, the doors are open: music, beats, merch and a team for independent artists.",
+}

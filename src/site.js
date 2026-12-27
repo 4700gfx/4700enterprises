@@ -77,7 +77,7 @@
   window.__watch = watch;
 
   // CD follows the pointer a little
-  const cd = $('.cd');
+  const cd = $$('.cd').find(c => c.closest('section'));
   if (cd && !reduce) {
     const hero = cd.closest('section');
     hero.addEventListener('pointermove', e => {
@@ -597,4 +597,163 @@
     s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px';
     el.appendChild(s); setTimeout(() => s.remove(), 700);
   }, { passive: true });
+}
+
+// Round 8 (Dec 27): preloader, sliding nav lens, full-screen image panels, coordinated text reveals, touch color
+{
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(hover: none)').matches;
+  const root = document.documentElement;
+  if ($('.pbar')) document.body.classList.add('has-pbar');
+
+  // --- text helpers: words for leads, line numbers for split headings, decoding labels
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  $$('[data-words]').forEach(p => {
+    if (p.dataset.wsplit) return;
+    const t = p.textContent.trim(); p.setAttribute('aria-label', t); p.dataset.wsplit = 1;
+    p.innerHTML = t.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true" style="--w:${i}">${esc(w)}</span>`).join(' ');
+  });
+  const lineIndex = () => $$('.split').forEach(h => {
+    let top = null, li = -1;
+    $$('.w', h).forEach(w => { const y = w.offsetTop; if (top === null || y > top + 4) { li++; top = y; } w.firstElementChild?.style.setProperty('--li', li); });
+  });
+  const scramble = el => {
+    if (reduce || el.dataset.done) return; el.dataset.done = 1;
+    const final = el.textContent, chars = '4700ENTRPISABCDGHKLMOUVWXYZ#/+';
+    let f = 0; const total = 22;
+    const step = () => {
+      f++;
+      el.textContent = final.split('').map((c, i) => c === ' ' || i < (f / total) * final.length ? c : chars[(Math.random() * chars.length) | 0]).join('');
+      if (f < total) requestAnimationFrame(step); else el.textContent = final;
+    };
+    step();
+  };
+
+  // --- reveal orchestration: each hero plays its sequence once the preloader is gone; sections as they scroll in
+  const goHero = hx => {
+    if (!hx || hx.classList.contains('go')) return;
+    hx.classList.add('go');
+    $$('.hx-t', hx).forEach(t => t.classList.add('in'));
+    setTimeout(() => $$('[data-words]', hx).forEach(p => p.classList.add('in')), 120);
+    setTimeout(() => $$('[data-scramble]', hx).forEach(scramble), 350);
+  };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting) return;
+    const t = en.target; io.unobserve(t);
+    if (t.matches('.hx')) goHero(t);
+    else if (t.matches('[data-words]')) t.classList.add('in');
+    else if (t.matches('.sec .label')) scramble(t);
+  }), { rootMargin: '0px 0px -10% 0px' }) : null;
+  const watchText = () => {
+    $$('[data-words]:not(.in)').forEach(p => { if (!p.closest('.hx')) io ? io.observe(p) : p.classList.add('in'); });
+    $$('.sec .label').forEach(l => io && io.observe(l));
+  };
+  const heroes = () => $$('.hx').filter(h => !h.closest('[hidden]'));
+  const startHeroes = () => { root.classList.add('ready'); heroes().forEach(h => io ? io.observe(h) : goHero(h)); };
+
+  // --- preloader: counts up with the page's images, the disc spins while you wait (drag it), then the curtain opens
+  const pre = $('[data-pre]');
+  const seen = (() => { try { return sessionStorage.getItem('4700-pre') === '1'; } catch (e) { return false; } })();
+  const finishPre = () => {
+    if (!pre || pre.classList.contains('out')) return;
+    pre.classList.add('done', 'out');
+    try { sessionStorage.setItem('4700-pre', '1'); } catch (e) {}
+    setTimeout(startHeroes, 380);
+    setTimeout(() => pre.classList.add('gone'), 1300);
+  };
+  if (!pre || reduce) { pre?.classList.add('done', 'gone'); startHeroes(); }
+  else {
+    if (seen) pre.classList.add('quick');
+    const n = $('[data-pre-n]', pre), bar = $('[data-pre-bar]', pre), disc = $('[data-pre-disc]', pre);
+    const imgs = $$('img').filter(i => !i.closest('[hidden]')).slice(0, 14);
+    let loaded = 0, shown = 0, t0 = performance.now();
+    const minT = seen ? 450 : 1600;
+    imgs.forEach(i => { if (i.complete) loaded++; else { i.addEventListener('load', () => loaded++, { once: true }); i.addEventListener('error', () => loaded++, { once: true }); } });
+    let auto = 0;
+    const tick = t => {
+      const real = imgs.length ? loaded / imgs.length : 1;
+      const timeP = Math.min(1, (t - t0) / minT);
+      const target = Math.min(real, timeP) * 100;
+      shown += (target - shown) * .12;
+      if (n) n.textContent = String(Math.round(shown)).padStart(2, '0');
+      if (bar) bar.style.setProperty('--p', shown / 100);
+      if (disc && !disc.classList.contains('dragging') && !disc.classList.contains('thrown')) { auto += 2.2 + (1 - shown / 100) * 3; disc.style.setProperty('--rot', auto + 'deg'); }
+      if (shown > 99.2 || t - t0 > 4500) { if (n) n.textContent = '100'; setTimeout(finishPre, seen ? 60 : 260); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    pre.addEventListener('dblclick', finishPre);
+    addEventListener('keydown', e => { if (e.key === 'Escape') finishPre(); }, { once: true });
+  }
+
+  // --- nav: a lens slides to the link under the pointer, and rests on the current page
+  $$('[data-navpill]').forEach(ul => {
+    const ind = $('.nl-ind', ul); if (!ind) return;
+    const moveTo = a => {
+      if (!a) { ind.classList.remove('on'); return; }
+      const r = a.getBoundingClientRect(), u = ul.getBoundingClientRect();
+      ind.style.setProperty('--x', (r.left - u.left) + 'px'); ind.style.width = r.width + 'px'; ind.classList.add('on');
+    };
+    const cur = () => $('.nl[aria-current="page"]', ul);
+    $$('.nl', ul).forEach(a => { a.addEventListener('pointerenter', () => moveTo(a)); a.addEventListener('focus', () => moveTo(a)); });
+    ul.addEventListener('pointerleave', () => moveTo(cur()));
+    const settle = () => { ind.style.transition = 'none'; moveTo(cur()); ind.offsetWidth; ind.style.transition = ''; };
+    addEventListener('resize', settle); addEventListener('hashchange', () => setTimeout(() => moveTo(cur()), 30));
+    document.fonts?.ready.then(settle); settle();
+  });
+
+  // --- full-screen panels: hover, focus or tap opens a panel in color; they also take turns on their own
+  $$('[data-panels]').forEach(box => {
+    const ps = $$('[data-panel]', box); if (ps.length < 2) return;
+    const hx = box.closest('.hx'), dots = hx && $('[data-hx-dots]', hx);
+    let i = 0, timer = 0, paused = false, t0 = performance.now();
+    const DUR = 5200;
+    if (dots) dots.innerHTML = ps.map((p, k) => `<button type="button" aria-label="Show ${esc(p.getAttribute('aria-label') || 'panel ' + (k + 1))}" aria-pressed="${k === 0}"></button>`).join('');
+    const db = dots ? $$('button', dots) : [];
+    const open = k => { i = k; ps.forEach((p, j) => p.classList.toggle('on', j === k)); db.forEach((d, j) => d.setAttribute('aria-pressed', j === k)); t0 = performance.now(); };
+    ps.forEach((p, k) => {
+      if (!touch) p.addEventListener('pointerenter', () => { paused = true; open(k); });
+      p.addEventListener('focus', () => { paused = true; open(k); });
+      p.addEventListener('click', e => { if (!p.classList.contains('on')) { e.preventDefault(); paused = true; open(k); } });
+    });
+    db.forEach((d, k) => d.addEventListener('click', () => { open(k); paused = false; }));
+    box.addEventListener('pointerleave', () => { paused = false; t0 = performance.now(); });
+    // swipe between panels on touch screens
+    let sx = null;
+    box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) { paused = true; open((i + (dx < 0 ? 1 : -1) + ps.length) % ps.length); setTimeout(() => { paused = false; t0 = performance.now(); }, 6000); } }, { passive: true });
+    if (!reduce) {
+      const loop = t => {
+        const vis = !box.closest('[hidden]') && !document.hidden;
+        if (vis && !paused) {
+          const p = (t - t0) / DUR;
+          if (db[i]) db[i].style.setProperty('--prog', Math.min(100, p * 100) + '%');
+          if (p >= 1) open((i + 1) % ps.length);
+        }
+        timer = requestAnimationFrame(loop);
+      };
+      timer = requestAnimationFrame(loop);
+    }
+    // the open photo drifts with the pointer
+    if (!touch && !reduce) box.addEventListener('pointermove', e => {
+      const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      const img = $('.hx-p.on img', box); if (img) { img.style.setProperty('--px', (-x * 18) + 'px'); img.style.setProperty('--py', (-y * 14) + 'px'); }
+    });
+  });
+
+  // --- on touch screens, photos turn to color when they reach the middle of the screen
+  if (touch && 'IntersectionObserver' in window) {
+    const mid = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('live', en.isIntersecting)), { rootMargin: '-35% 0px -35% 0px' });
+    $$('.photo').forEach(p => mid.observe(p));
+  }
+
+  // --- after the fonts settle, number the lines of split headings so they rise line by line
+  const relines = () => { lineIndex(); };
+  document.fonts?.ready.then(relines); relines();
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(relines, 200); });
+  watchText();
+  // preview: every page change replays its hero
+  addEventListener('hashchange', () => setTimeout(() => { relines(); watchText(); if (root.classList.contains('ready')) heroes().forEach(h => io ? io.observe(h) : goHero(h)); }, 40));
 }

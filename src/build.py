@@ -239,6 +239,85 @@ def cta_band(m):
 
 # ---------- pages ----------
 
+def hx_panels(m, panels, cls=""):
+    """Full-screen expanding image panels. Each panel: (photo, title, small line, href)."""
+    out = ""
+    for i, (ph_name, t, s, href) in enumerate(panels):
+        on = " on" if i == 0 else ""
+        tag = "a" if href else "div"
+        hr = f' href="{e(href)}"' if href else ""
+        out += (f'<{tag} class="hx-p{on}" data-panel{hr} style="--i:{i}" aria-label="{e(t)}, {e(s)}">'
+                f'<img src="{m.photo_src(ph_name)}" alt="" loading="{"eager" if i < 2 else "lazy"}" decoding="async">'
+                f'<span class="hx-cap"><small>{i + 1:02d} · {e(s)}</small><b>{e(t)}</b></span></{tag}>')
+    return f'<div class="hx-panels {cls}" data-panels>{out}</div>'
+
+
+def cover_wall(m):
+    """Three rows of release covers that drift in opposite directions behind the Releases title."""
+    names = [C.COVERS[r["t"]] for r in C.RELEASES if r["t"] in C.COVERS]
+    rows = [names[0::3], names[1::3], names[2::3]]
+    out = ""
+    for k, row in enumerate(rows):
+        imgs = "".join(f'<img src="{m.photo_src(n)}" alt="" loading="lazy" decoding="async">' for n in row[:14])
+        out += f'<div class="cw-row" style="--k:{k}"><div class="cw-track">{imgs}{imgs}</div></div>'
+    return f'<div class="cw" aria-hidden="true">{out}</div>'
+
+
+def hx_lines(text):
+    """Split a headline on | into lines that reveal one after another."""
+    return "".join(f'<span class="ln" style="--l:{i}"><span>{e(t)}</span></span>' for i, t in enumerate(text.split("|")))
+
+
+def hx_foot(m, extra=""):
+    return f'''<div class="hx-foot"><div class="wrap">{soc_icons("soc hx-soc")}<div class="hx-dots" data-hx-dots></div>{extra}<p class="scrollcue" aria-hidden="true">Scroll</p></div></div>'''
+
+
+def page_hero(m, title_lines, hook, lead, panels=None, wall=False, short=False):
+    media = cover_wall(m) if wall else (hx_panels(m, panels) if panels else f'<div class="hx-ghost">{cd_svg()}</div>')
+    hk = f'<p class="hx-hook" data-scramble>{e(hook)}</p>' if hook else ""
+    return f'''
+<section class="hx hx-page{" hx-short" if short or not (panels or wall) else ""}{" hx-wall" if wall else ""}" data-hx>
+  {media}
+  <div class="hx-shade" aria-hidden="true"></div>
+  <div class="wrap hx-in">
+    <h1 class="hx-t" data-lines>{hx_lines(title_lines)}</h1>
+    {hk}
+    <p class="lead hx-lead" data-words>{e(lead)}</p>
+    <nav class="jump" aria-label="On this page" data-jump></nav>
+  </div>
+  {hx_foot(m) if (panels or wall) else ""}
+</section>'''
+
+
+def home_hero(m):
+    P = C.ARTIST_PHOTOS
+    panels = [
+        (P["biig-geech"][0], "Biig Geech", "Recording artist", m.link("roster", "biig-geech")),
+        (P["baloww"][0], "Baloww", "Recording artist", m.link("roster", "baloww")),
+        (C.GROUP_PHOTO, "The 4700 family", "Since 2017", m.link("about")),
+        (C.PRODUCER_PHOTOS["blackmon-don"], "Blackmon Don", "Producer · cofounder", m.link("roster", "blackmon-don")),
+        (C.PRODUCER_PHOTOS["suppa"], "Suppa", "Producer · cofounder", m.link("roster", "suppa")),
+    ]
+    h = C.HERO
+    np = (f'<a class="np8" href="{e(C.SPOTIFY_ALBUM["Earth Tones"])}" target="_blank" rel="noopener">'
+          f'<img src="{m.photo_src(C.COVERS["Earth Tones"])}" alt=""><span><small>Out now</small><b>Earth Tones</b>Biig Geech</span>'
+          f'<svg class="np8-d" aria-hidden="true"><use href="#i-disc"/></svg></a>')
+    return f'''
+<section class="hx hx-home" data-hx aria-label="4700 Enterprises">
+  {hx_panels(m, panels)}
+  <div class="hx-shade" aria-hidden="true"></div>
+  <div class="wrap hx-in">
+    <h1 class="hx-t" data-lines>{hx_lines(h["title"])}</h1>
+    <div class="hx-sub">
+      <p class="rotator" aria-live="off">{e(h["rot_lead"])} <span class="rot" data-rot="{e("|".join(C.ROTATE))}"><b>{e(C.ROTATE[0])}</b></span></p>
+      <p class="lead hx-lead" data-words>{e(h["lead"])}</p>
+      <div class="btns hx-btns">{btn("Hear the music", m.link("releases"))}{btn("Shop beats", m.link("beats"), alt=True)}</div>
+    </div>
+  </div>
+  {hx_foot(m, np)}
+</section>'''
+
+
 def page_home(m):
     titles = [r["t"] for r in C.RELEASES if r["k"] in ("Album", "Single") and r["y"] >= 2025][:14]
     marq = "".join(f"<span>{e(t)}</span>" for t in titles * 2)
@@ -251,25 +330,7 @@ def page_home(m):
     code, t, pr, bpm, k, g, ln = FEATURED_BEAT
     a1, a2 = C.ARTIST_PHOTOS["biig-geech"][0], C.ARTIST_PHOTOS["baloww"][0]
     return f'''
-<section class="hero grain">
-  <div class="wrap">
-    <div>
-      <p class="label rv"><i></i>Publishing &amp; production company · Est. 2017</p>
-      <h1 class="display shine rv" style="--d:1">Ten years independent. Now a media company.</h1>
-      <p class="rotator rv" style="--d:2" aria-live="off">We make <span class="rot" data-rot="{e("|".join(C.ROTATE))}"><b>{e(C.ROTATE[0])}</b></span></p>
-      <p class="lead rv" style="--d:2">4700 Enterprises started in South Florida in 2017 as a label built by producers. In 2027 we are opening the doors wider, with music, sounds, creative services and tools for independent artists.</p>
-      <div class="btns rv" style="--d:3">{btn("Hear the music", m.link("releases"))}{btn("Shop beats", m.link("beats"), alt=True)}</div>
-    </div>
-    <div class="collage">
-      <div class="spinme" data-spin title="Drag to spin">{cd_svg()}<span class="spin-hint" aria-hidden="true">Drag to spin</span></div>
-      <div class="p2 rv" style="--d:2">{photo(m, a2, "Baloww", tag="A-01 · Baloww")}</div>
-      <div class="p1 rv" style="--d:3">{photo(m, a1, "Biig Geech", tag="A-02 · Biig Geech")}</div>
-      <div class="player np rv" style="--d:5"><button class="play" type="button" disabled aria-label="Play Earth Tones (audio to add)"></button>{wave(30)}<span class="meta"><span class="label">Now playing</span><b>Earth Tones</b>Biig Geech · New album</span></div>
-    </div>
-    <p class="side" aria-hidden="true">Music<br>Sounds<br>Services<br>Tools</p>
-  </div>
-  <p class="scrollcue" aria-hidden="true">Scroll to explore</p>
-</section>
+{home_hero(m)}
 <div class="marquee" aria-label="Recent releases"><div class="track">{marq}</div></div>
 <section class="band" aria-label="4700 in numbers"><div class="wrap">
   <div class="stats-strip rv">
@@ -310,13 +371,13 @@ def page_home(m):
   <div class="wrap">
     {sec("03", "Releases", "New album: Earth Tones")}
     <div class="feature">
-      <div class="rv">{ph("Cover art to add: Earth Tones", "Earth Tones")}</div>
+      <div class="rv">{photo(m, C.COVERS["Earth Tones"], "Earth Tones cover", tag="Album · 2026")}</div>
       <div class="rv" style="--d:2">
         <p class="label"><i></i>New album · Biig Geech · October 2026</p>
         <h3 class="display chrome" style="font-size:var(--fs-display-l);margin:12px 0 18px">Earth Tones</h3>
         <p class="lead">Biig Geech is back with a full album. Earth Tones is more than 10 years of craft, grounded, warm and built to ride with from the first track to the last. This is the one to play loud.</p>
         <p class="mute">Out now everywhere you stream.</p>
-        <div class="btns">{ext("Stream Earth Tones", "")}{ext("Follow Biig Geech", "https://www.instagram.com/geechietaughtme_/", alt=True)}</div>
+        <div class="btns">{ext("Stream Earth Tones", C.SPOTIFY_ALBUM["Earth Tones"])}{ext("Follow Biig Geech", "https://www.instagram.com/geechietaughtme_/", alt=True)}</div>
       </div>
     </div>
     <div class="car-wrap rv">
@@ -378,12 +439,53 @@ HOOK_BY_LABEL = {"Policies": "policies", "Roster": "roster", "Releases": "releas
 
 def phead(m, label, title, lead):
     hook = C.HOOKS.get(HOOK_BY_LABEL.get(label, ""), "")
-    hk = f'<p class="hook rv" style="--d:1"><span>{e(hook)}</span></p>' if hook else ""
-    return f'''
-<section class="phead grain"><div class="wrap">
-  <p class="label rv"><i></i>{e(label)}</p>{hk}<h1 class="display shine rv" style="--d:1">{e(title)}</h1><p class="lead rv" style="--d:2">{e(lead)}</p>
-  <nav class="jump rv" style="--d:3" aria-label="On this page" data-jump></nav>
-</div><div class="ghost">{cd_svg()}</div></section>'''
+    cfg = PAGE_HERO.get(label, {})
+    panels = [(ph_, t_, s_, m.link(*l_) if l_ else "") for ph_, t_, s_, l_ in cfg.get("panels", [])]
+    return page_hero(m, cfg.get("title", title), hook, lead, panels=panels or None, wall=cfg.get("wall", False))
+
+
+_AP, _PP = C.ARTIST_PHOTOS, C.PRODUCER_PHOTOS
+PAGE_HERO = {
+    "Roster": {"title": "The|roster", "panels": [
+        (_AP["baloww"][0], "Baloww", "Recording artist", ("roster", "baloww")),
+        (_AP["biig-geech"][0], "Biig Geech", "Recording artist", ("roster", "biig-geech")),
+        (_PP["blackmon-don"], "Blackmon Don", "Producer", ("roster", "blackmon-don")),
+        (_PP["suppa"], "Suppa", "Producer", ("roster", "suppa")),
+        (_PP["flaco-royale"], "Flaco Royale", "Producer", ("roster", "flaco-royale")),
+        (_PP["timothy-branch"], "Timothy Branch", "Producer", ("roster", "timothy-branch")),
+        (_PP["cj-ali"], "CJ Ali", "Producer", ("roster", "cj-ali"))]},
+    "Releases": {"title": "Every|release", "wall": True},
+    "Beat store": {"title": "The beat|store", "panels": [
+        (_PP["blackmon-don"], "Blackmon Don", "Producer", ("roster", "blackmon-don")),
+        (_PP["suppa"], "Suppa", "Producer", ("roster", "suppa")),
+        (_PP["flaco-royale"], "Flaco Royale", "Producer", ("roster", "flaco-royale")),
+        (_PP["timothy-branch"], "Timothy Branch", "Producer", ("roster", "timothy-branch")),
+        (_PP["cj-ali"], "CJ Ali", "Producer", ("roster", "cj-ali"))]},
+    "Merch": {"title": "Wear|the label", "panels": [
+        ("merch-crew-black", "Crew shirt", "From $27.50", ("merch", "")),
+        ("merch-longsleeve-black", "Long sleeve", "From $25", ("merch", "")),
+        (C.GROUP_PHOTO, "The 4700 family", "Printed when you order", ("merch", ""))]},
+    "Services": {"title": "Work with|4700", "panels": [
+        (C.GROUP_PHOTO, "The team", "Ten years of records", ("about", "")),
+        (_PP["blackmon-don"], "Blackmon Don", "Engineer · producer", ("roster", "blackmon-don")),
+        (_PP["suppa"], "Suppa", "Manager · producer", ("roster", "suppa"))]},
+    "About": {"title": "Ten years|of 4700", "panels": [
+        (C.GROUP_PHOTO, "The 4700 family", "Since 2017", None),
+        (_PP["blackmon-don"], "Blackmon Don", "Cofounder", ("roster", "blackmon-don")),
+        (_PP["suppa"], "Suppa", "Cofounder", ("roster", "suppa")),
+        (_AP["baloww"][1], "Baloww", "Signed 2023", ("roster", "baloww")),
+        (_AP["biig-geech"][1], "Biig Geech", "Signed 2023", ("roster", "biig-geech"))]},
+    "Contact": {"title": "Get in|touch", "panels": [
+        (_AP["baloww"][1], "Baloww", "Booking and features", ("contact", "form")),
+        (C.GROUP_PHOTO, "The label", "Projects and press", ("contact", "form")),
+        (_AP["biig-geech"][1], "Biig Geech", "Booking and features", ("contact", "form"))]},
+    "Press": {"title": "Press|kit", "panels": [
+        (_AP["baloww"][0], "Baloww", "Press photo", ("roster", "baloww")),
+        (C.GROUP_PHOTO, "4700 Enterprises", "Press photo", None),
+        (_AP["biig-geech"][0], "Biig Geech", "Press photo", ("roster", "biig-geech"))]},
+    "Policies": {"title": "Store|policies"},
+    "404": {"title": "Page not|found"},
+}
 
 
 def page_roster(m):
@@ -793,28 +895,70 @@ BODIES = {"policies": page_policies, "home": page_home, "roster": page_roster, "
           "services": page_services, "about": page_about, "contact": page_contact, "press": page_press}
 
 
+SPRITE = """<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--d1)"/><stop offset=".3" style="stop-color:var(--d2)"/><stop offset=".55" style="stop-color:var(--d3)"/><stop offset=".8" style="stop-color:var(--d4)"/><stop offset="1" style="stop-color:var(--d5)"/></linearGradient>
+<symbol id="i-disc" viewBox="-12 -12 24 24"><g transform="rotate(-38) scale(1 .46)"><circle r="10.6" fill="rgba(0,0,0,.35)" stroke="url(#hg)" stroke-width="2.2"/><path d="M0 0 L9.6 -4 A10.4 10.4 0 0 1 10.4 1.8 Z" fill="url(#hg)" opacity=".9"/><path d="M0 0 L-9.6 4 A10.4 10.4 0 0 1 -10.4 -1.8 Z" fill="url(#hg)" opacity=".55"/><circle r="4" fill="#050506" stroke="url(#hg)" stroke-width="1.6"/><circle r="1.4" fill="currentColor"/></g></symbol>
+<symbol id="i-glint" viewBox="-12 -12 24 24"><path d="M0 -12 L1.7 -1.7 L12 0 L1.7 1.7 L0 12 L-1.7 1.7 L-12 0 L-1.7 -1.7 Z" fill="currentColor"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-youtube" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2l5.2 2.8-5.2 2.8z" fill="currentColor"/></symbol>
+<symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14.2 3v11.6a3.6 3.6 0 1 1-3.6-3.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M14.2 3c.5 2.7 2.4 4.5 5.2 4.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+<symbol id="i-spotify" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9.4c3.4-1 7.2-.7 10.2 1M7.6 12.6c2.8-.8 5.8-.5 8.3.9M8.2 15.6c2.2-.6 4.4-.4 6.4.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-apple" viewBox="0 0 24 24"><path d="M9 18.5V6.8l10-2.3v11.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.8" cy="18.4" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</defs></svg>"""
+
+SOC_KEYS = {"Instagram": "instagram", "YouTube": "youtube", "TikTok": "tiktok", "Spotify": "spotify", "Apple Music": "apple"}
+
+
+def soc_icons(cls="soc"):
+    """Icon links to the label's social pages (confirmed ones only)."""
+    out = ""
+    for n, u, ok in C.SOCIALS:
+        k = SOC_KEYS.get(n)
+        if not (u and ok and k):
+            continue
+        out += f'<a class="si" href="{e(u)}" target="_blank" rel="noopener" aria-label="4700 Enterprises on {e(n)}"><svg aria-hidden="true"><use href="#i-{k}"/></svg><span class="si-t">{e(n)}</span></a>'
+    return f'<div class="{cls}">{out}</div>'
+
+
+def nav_link(m, p, n, current):
+    cur = ' aria-current="page"' if p == current else ""
+    return (f'<a class="nl" data-navlink href="{m.link(p)}"{cur}><svg class="nl-d" aria-hidden="true"><use href="#i-disc"/></svg>'
+            f'<span class="nl-t"><span data-t="{e(n)}">{e(n)}</span></span><svg class="nl-g" aria-hidden="true"><use href="#i-glint"/></svg></a>')
+
+
+PRELOAD = """<div class="pre" data-pre aria-hidden="true"><div class="pre-in">
+  <div class="pre-disc spinme" data-spin data-pre-disc>@CD@</div>
+  <div class="pre-logo">@LOGO@</div>
+  <div class="pre-row"><span class="pre-n" data-pre-n>00</span><span class="pre-bar"><i data-pre-bar></i></span><span class="pre-hint">Drag the disc</span></div>
+</div><div class="pre-cur pre-cur-a"></div><div class="pre-cur pre-cur-b"></div></div>"""
+
+
 def header(m, current):
-    items = "".join(f'<li><a data-navlink href="{m.link(p)}"{" aria-current=\"page\"" if p == current else ""}><small>0{i + 1}</small>{e(n)}</a></li>' for i, (p, n) in enumerate(C.NAV))
-    mitems = "".join(f'<li style="--i:{i}"><a data-navlink href="{m.link(p)}"{" aria-current=\"page\"" if p == current else ""}><small>0{i + 1}</small>{e(n)}</a></li>' for i, (p, n) in enumerate(C.NAV + [("press", "Press kit")]))
-    soc = " · ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a>' for n, u, ok in C.SOCIALS if ok)
-    return f'''<a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap">
+    items = "".join(f'<li>{nav_link(m, p, n, current)}</li>' for p, n in C.NAV)
+    mitems = "".join(f'<li style="--i:{i}">{nav_link(m, p, n, current)}</li>' for i, (p, n) in enumerate(C.NAV + [("press", "Press kit")]))
+    qbar = "".join(f'<a href="{m.link(p)}" data-navlink{" aria-current=\"page\"" if p == current else ""}><i class="qi qi-{p}" aria-hidden="true"></i>{e(n)}</a>' for p, n in C.QUICK)
+    pre = PRELOAD.replace("@CD@", cd_svg()).replace("@LOGO@", m.logo(kind="lockup"))
+    return f"""<a class="skip" href="#main">Skip to content</a>
+{SPRITE}
+{pre}
+<header class="top" data-top><div class="wrap">
   <a class="brand" href="{m.link("home")}" aria-label="4700 Enterprises home">{m.logo()}</a>
-  <nav class="dnav" aria-label="Main"><ul>{items}</ul></nav>
+  <nav class="dnav" aria-label="Main"><ul data-navpill><li class="nl-ind" aria-hidden="true"></li>{items}</ul></nav>
   <div class="acts">
+    {soc_icons("soc top-soc")}
     <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to the white version"><span class="tb-dot"></span><span class="tb-txt">White</span></button>
     <button class="cart-top" type="button" data-open-cart aria-label="Open cart">Cart <b>(0)</b></button>
     <a class="btn sm cta" href="{m.link("beats")}"><span class="roll" data-t="Shop beats">Shop beats</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span></button>
   </div>
 </div><div class="sprog" aria-hidden="true"><i></i></div></header>
-<nav class="qbar" aria-label="Quick links">{"".join(f'<a href="{m.link(p)}" data-navlink{" aria-current=\"page\"" if p == current else ""}><i class="qi qi-{p}" aria-hidden="true"></i>{e(n)}</a>' for p, n in C.QUICK)}<button type="button" class="qmenu" aria-label="Open menu" data-open-menu><i class="qi qi-menu" aria-hidden="true"></i>Menu</button></nav>
+<nav class="qbar" aria-label="Quick links">{qbar}<button type="button" class="qmenu" aria-label="Open menu" data-open-menu><i class="qi qi-menu" aria-hidden="true"></i>Menu</button></nav>
 <nav class="rail" aria-label="Sections on this page" data-rail></nav>
 <div class="mnav" id="mnav" aria-hidden="true" inert>
-  <div class="mnav-top"><span>{m.logo()}</span><button class="mnav-x" type="button" aria-label="Close menu">×</button></div>
+  <div class="mnav-top"><span>{m.logo()}</span><button class="mnav-x" type="button" aria-label="Close menu">&times;</button></div>
   <nav aria-label="Menu"><ol>{mitems}</ol></nav>
-  <div class="mnav-foot"><button class="theme-btn big" type="button" data-theme-toggle aria-label="Switch to the white version"><span class="tb-dot"></span><span class="tb-txt">White version</span></button><a class="btn" href="{m.link("services", "start")}"><span class="roll" data-t="Start a project">Start a project</span></a><p>{soc}</p></div>
-</div>'''
+  <div class="mnav-foot"><button class="theme-btn big" type="button" data-theme-toggle aria-label="Switch to the white version"><span class="tb-dot"></span><span class="tb-txt">White version</span></button><a class="btn" href="{m.link("services", "start")}"><span class="roll" data-t="Start a project">Start a project</span></a>{soc_icons("soc big-soc")}</div>
+</div>"""
 
 
 def footer(m):
@@ -822,7 +966,7 @@ def footer(m):
     follow = "".join((f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' if ok else f'<li><span>{e(n)} <small>(link to add)</small></span></li>') for n, u, ok in C.SOCIALS)
     return f'''<footer class="foot grain"><div class="wrap">
   <div class="foot-grid">
-    <div><p class="label"><i></i>4700 Enterprises</p><p class="lead">Independent music from South Florida since 2017. @4700enterprises everywhere.</p></div>
+    <div><p class="label"><i></i>4700 Enterprises</p><p class="lead">Independent music from South Florida since 2017. @4700enterprises everywhere.</p>{soc_icons("soc big-soc")}</div>
     <div><h2>Explore</h2><ul>{explore}</ul></div>
     <div><h2>Follow</h2><ul>{follow}</ul></div>
     <div><h2>Contact</h2><p class="mail">{e(C.EMAIL)}</p><p>Based in South Florida.<br>Working with artists everywhere.</p></div>
