@@ -1223,7 +1223,7 @@ def build_site(out):
 '''
         (out / fname).write_text(doc)
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'  <url><loc>{C.SITE_URL}{"/" if pid == "home" else "/" + pid}</loc></url>\n' for pid, _, _ in PAGES) + '</urlset>\n')
-    (out / "robots.txt").write_text(f"User-agent: *\nDisallow: /admin/\nSitemap: {C.SITE_URL}/sitemap.xml\n")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {C.SITE_URL}/sitemap.xml\n")
 
 
 LOGO_FILES = {"mark-d": "mark-dark.webp", "mark-l": "mark-light.webp", "lockup-d": "lockup-dark.webp", "lockup-l": "lockup-light.webp"}
