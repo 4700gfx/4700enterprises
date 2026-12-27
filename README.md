@@ -33,6 +33,16 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - Bundle offer covers leases only (Shekelton, Dec 27: "Leases").
 - Policies page (policies.html): delivery, digital refunds, merch returns, bundle offer, privacy, payments, contact. Terms approved Dec 27 in the Stripe task. Footer and cart link to it.
 
+## Dec 27 polish round (live at https://4700enterprises-phi.vercel.app)
+
+- Full logo, nothing cut off. Navbar pill with the logo's disc and star in each link, a moving lens, and Instagram and YouTube links (header on wide screens, phone menu and footer).
+- Full-screen image heads on every page. Photos open and gain color on hover, tap or swipe, and the home head cycles on its own. Releases uses a drifting cover wall.
+- Preloader with a spinning disc you can drag, then matched line, word and scramble text reveals.
+- Approved v4 look: slanted chrome buttons, cut-corner cards, star glints, CD rings, holo strip.
+- New copy approved Dec 27 ("Keep the copy"): home headline "Made in South Florida. Played everywhere.", the rotating "We make ..." line and the lead line, plus each page's head line.
+- The artist and producer photos are black and white files, so hover shows a holo color wash. Color originals would let hover show their true color.
+- TikTok stays out of the icons until the handle is confirmed.
+
 ## Still needed from Shekelton
 1. The site's web address (domain), a support phone number and the address to show publicly (Policies page and Stripe).
 2. Done Dec 27: Printful produces most items in 2 to 5 business days and covers misprinted, damaged or defective items reported within 30 days of delivery; Stripe takes Visa, Mastercard, American Express and Discover (plus Diners, JCB and UnionPay) on US accounts. Policies page updated.
