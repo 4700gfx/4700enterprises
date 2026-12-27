@@ -38,7 +38,7 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - Full-screen image heads on every page. Photos open and gain color on hover, tap or swipe, and the home head cycles on its own. Releases uses a drifting cover wall.
 - Preloader with a spinning disc you can drag, then matched line, word and scramble text reveals.
 - Approved v4 look: slanted chrome buttons, cut-corner cards, star glints, CD rings, holo strip.
-- New copy waiting for his okay: home headline "Made in South Florida. Played everywhere.", the rotating "We make ..." line and the lead line, plus each page's head line.
+- New copy approved Dec 27 ("Keep the copy"): home headline "Made in South Florida. Played everywhere.", the rotating "We make ..." line and the lead line, plus each page's head line.
 - The artist and producer photos are black and white files, so hover shows a holo color wash. Color originals would let hover show their true color.
 - TikTok stays out of the icons until the handle is confirmed.
 
