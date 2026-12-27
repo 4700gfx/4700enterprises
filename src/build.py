@@ -720,7 +720,7 @@ def page_beats(m):
     faq = "".join(f"<details class='rv'><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in C.FAQ)
     code, t, pr, bpm, k, g, ln = FEATURED_BEAT
     return phead(m, "Beat store", "The 4700 beat store", "Beats and sample packs from the producers behind ten years of 4700 records. Pick a beat, pick a license, and start writing tonight.") + f'''
-<section class="band" aria-labelledby="ft-h"><div class="wrap">
+<section class="band" aria-labelledby="ft-h" data-rail-label="Featured beat"><div class="wrap">
   <div class="beat-hero rv" data-beat="{e(json.dumps({"code": code, "t": t, "pr": pr, "bpm": bpm, "k": k, "g": g, "ln": ln}))}">
     <div class="bh-top"><p class="label"><i></i>{e(code)} · {e(g)} · Featured</p><span class="label">{"Sample beat" if BEATS_ARE_SAMPLES else "New"}</span></div>
     <h2 class="t" id="ft-h">{e(t)}</h2>
@@ -729,10 +729,9 @@ def page_beats(m):
     <div class="btns" style="margin:0"><button type="button" class="btn" data-open-beat>Choose a license</button></div>
   </div>
 </div></section>
-<section class="band" aria-labelledby="hb-h" style="padding-top:0"><div class="wrap">
-  <h2 class="vh" id="hb-h">How buying a beat works</h2>{how_buy()}
+<section class="band" aria-label="How buying a beat works" style="padding-top:0"><div class="wrap">{how_buy()}
 </div></section>
-<section class="band grain" aria-labelledby="bt-h"><div class="wrap" data-filterable>
+<section class="band grain" aria-labelledby="bt-h" data-rail-label="Beats"><div class="wrap" data-filterable>
   {sec("01", "Beats", "Latest beats").replace('class="h1"', 'class="h1" id="bt-h"')}
   <div class="tools tools3">
     <label class="vh" for="bt-q">Search beats</label><input type="search" id="bt-q" placeholder="Search by title, producer or style">
@@ -744,22 +743,22 @@ def page_beats(m):
   <div class="beats">{beat_rows(m, BEATS)}</div>
   <p class="empty" hidden>No beats match that yet.</p>
 </div></section>
-<section class="band" id="terms" aria-labelledby="lic-h"><div class="wrap">
+<section class="band" id="terms" aria-labelledby="lic-h" data-rail-label="Licenses"><div class="wrap">
   {sec("02", "Licenses", "Pick a license").replace('class="h1"', 'class="h1" id="lic-h"')}
   <div class="grid g4">{tiers}</div>
   {lic_table()}
   <p class="small mute rv" style="max-width:70ch">License terms in short: credit the producer as “Prod. by [producer name]” wherever the song is released, and each lease covers the streams and videos listed above. Upgrade to the next license and your song stays up. Full license terms to add.</p>
 </div></section>
 {bundle_band(m)}
-<section class="band grain" aria-labelledby="mk-h"><div class="wrap">
+<section class="band grain" aria-labelledby="mk-h" data-rail-label="Producers"><div class="wrap">
   {sec("03", "The producers", "Made by the 4700 producers", "Every beat in the store comes from the producers behind ten years of 4700 records.").replace('class="h1"', 'class="h1" id="mk-h"')}
   {producer_strip(m)}
 </div></section>
-<section class="band" aria-labelledby="sp-h"><div class="wrap">
+<section class="band" aria-labelledby="sp-h" data-rail-label="Sample packs"><div class="wrap">
   {sec("04", "Sample packs", "Sample packs", "Drums, loops and one shots from the 4700 sound, $24.99 per pack. Royalty free for use in your own records.").replace('class="h1"', 'class="h1" id="sp-h"')}
   <div class="grid g3">{packs}</div>
 </div></section>
-<section class="band light" aria-labelledby="fq-h"><div class="wrap" style="max-width:900px">
+<section class="band light" aria-labelledby="fq-h" data-rail-label="FAQ"><div class="wrap" style="max-width:900px">
   {sec("05", "Questions", "Short FAQ").replace('class="h1"', 'class="h1" id="fq-h"')}
   {faq}
 </div></section>
@@ -825,7 +824,7 @@ def page_merch(m):
     hoodie = C.MERCH[0]
     hsw = "".join(f'<i style="background:{COLOR_HEX[c]}" title="{e(c)}"></i>' for c in hoodie[4])
     return phead(m, "Merch", "Merch", "Hoodies, tees and long sleeves from the 4700 store.") + f'''
-<section class="band" aria-labelledby="dr-h"><div class="wrap">
+<section class="band" aria-labelledby="dr-h" data-rail-label="The hoodie"><div class="wrap">
   <div class="drop rv">
     <div class="drop-copy"><p class="label"><i></i>The hoodie · {len(hoodie[4])} colors</p><h2 class="display chrome" id="dr-h">{e(hoodie[1])}</h2>
       <p class="lead">A premium pullover hoodie with the 4700 mark, in black, maroon, navy and royal. From {money(min(hoodie[3].values()))}.</p>
@@ -835,19 +834,19 @@ def page_merch(m):
     <div class="drop-art">{merch_svg(hoodie[6], "Black")}<span class="tag">{e(hoodie[1])}</span></div>
   </div>
 </div></section>
-<section class="band grain" id="shop" aria-labelledby="sh-h"><div class="wrap" data-filterable>
+<section class="band grain" id="shop" aria-labelledby="sh-h" data-rail-label="Shop"><div class="wrap" data-filterable>
   {sec("01", "Shop", "Shop the store").replace('class="h1"', 'class="h1" id="sh-h"')}
   <div class="chips" role="group" aria-label="Filter by category">{chips}</div>
   <p class="count" data-suffix=". Checkout to connect."></p>
   <div class="prod-grid">{cards}</div>
   <p class="empty" hidden>Nothing here yet. New merch is on the way.</p>
 </div></section>
-<section class="band" aria-labelledby="mw-h"><div class="wrap">
+<section class="band" aria-labelledby="mw-h" data-rail-label="How it works"><div class="wrap">
   {sec("02", "How it works", "Made to order").replace('class="h1"', 'class="h1" id="mw-h"')}
   {merch_steps()}
   <p class="small mute rv" style="margin-top:18px">Questions about an order? Email <span class="mail">{e(C.EMAIL)}</span> with your order number. Returns are on the <a href="{m.link("policies")}">store policies</a> page.</p>
 </div></section>
-<section class="band grain" aria-labelledby="mc-h"><div class="wrap">
+<section class="band grain" aria-labelledby="mc-h" data-rail-label="Colors"><div class="wrap">
   {sec("03", "Colors", f"{ncol} colors across the line").replace('class="h1"', 'class="h1" id="mc-h"')}
   {mcol}
 </div></section>
