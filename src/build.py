@@ -179,7 +179,8 @@ _CD = '''<div class="cd" aria-hidden="true"><svg viewBox="-300 -300 600 600">
 def photo(m, name, alt, cls="", tag="", tagr="", cap=None):
     t = (f'<span class="tag">{e(tag)}</span>' if tag else "") + (f'<span class="tag r">{e(tagr)}</span>' if tagr else "")
     c = f'<figcaption class="cap"><b>{e(cap[0])}</b><span>{e(cap[1])}</span></figcaption>' if cap else ""
-    return f'<figure class="photo {cls}" style="margin:0"><img src="{m.photo_src(name)}" alt="{e(alt)}" loading="lazy" decoding="async">{t}{c}</figure>'
+    bw = name in C.BW_PHOTOS
+    return f'<figure class="photo {cls}{" bw" if bw else ""}" style="margin:0"><img src="{m.photo_src(name)}" alt="{e(alt)}" loading="lazy" decoding="async">{'<span class="tint" aria-hidden="true"></span>' if bw else ""}{t}{c}</figure>'
 
 
 def cover(m, r):
@@ -246,8 +247,10 @@ def hx_panels(m, panels, cls=""):
         on = " on" if i == 0 else ""
         tag = "a" if href else "div"
         hr = f' href="{e(href)}"' if href else ""
-        out += (f'<{tag} class="hx-p{on}" data-panel{hr} style="--i:{i}" aria-label="{e(t)}, {e(s)}">'
+        bw = " bw" if ph_name in C.BW_PHOTOS else ""
+        out += (f'<{tag} class="hx-p{on}{bw}" data-panel{hr} style="--i:{i}" aria-label="{e(t)}, {e(s)}">'
                 f'<img src="{m.photo_src(ph_name)}" alt="" loading="{"eager" if i < 2 else "lazy"}" decoding="async">'
+                f'{'<span class="tint" aria-hidden="true"></span>' if bw else ""}'
                 f'<span class="hx-cap"><small>{i + 1:02d} · {e(s)}</small><b>{e(t)}</b></span></{tag}>')
     return f'<div class="hx-panels {cls}" data-panels>{out}</div>'
 

@@ -546,3 +546,6 @@ HERO = {
     "rot_lead": "We make",
     "lead": "Two producers from Miami started 4700 in 2017. Seventy five releases later, the doors are open: music, beats, merch and a team for independent artists.",
 }
+
+# Photos that are black and white files (crops from the Dec 15 designs). On hover they take a holo tint until the color originals arrive.
+BW_PHOTOS = {'artist-baloww', 'artist-biig-geech', 'baloww-outside', 'f-blackmon-don', 'f-cj-ali', 'f-flaco-royale', 'f-suppa', 'f-timothy-branch', 'geech-garden', 'group'}

@@ -1324,7 +1324,7 @@ h1, h2, h3, .display, .h1, .h2 { overflow-wrap: break-word; hyphens: manual; }
 .hx-short .hx-shade { background: none; }
 .hx-in { position: relative; z-index: 1; width: 100%; pointer-events: none; padding-bottom: clamp(20px, 3vw, 36px); }
 .hx-in a, .hx-in button, .hx-in .jump { pointer-events: auto; }
-.hx-t { margin: 0; font-family: var(--font-display); font-stretch: 125%; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: .9; letter-spacing: -.012em; font-size: clamp(34px, 7.6vw, 148px); color: #fff; max-width: 100%; }
+.hx-t { margin: 0; font-family: var(--font-display); font-stretch: 125%; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: .9; letter-spacing: -.012em; font-size: clamp(34px, 8.2vw, 132px); color: #fff; max-width: 100%; }
 .hx-page .hx-t { font-size: clamp(44px, 10.5vw, 176px); }
 .hx-t .ln { display: block; overflow: hidden; padding: .04em .14em .06em 0; margin-bottom: -.08em; white-space: nowrap; }
 .hx-t .ln > span { display: inline-block; background: var(--brand-chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -1368,7 +1368,7 @@ h1, h2, h3, .display, .h1, .h2 { overflow-wrap: break-word; hyphens: manual; }
   .hx .scrollcue { display: none; }
   .np8 { flex: 1 1 100%; }
   .hx-soc .si { width: 36px; height: 36px; }
-  .hx { padding-bottom: 76px; }
+  .hx { padding-bottom: 104px; }
   .hx-short { padding-bottom: 48px; }
 }
 @media (min-width: 760px) and (max-width: 1099px) { .hx-t { font-size: clamp(40px, 8.2vw, 96px); } .hx-page .hx-t { font-size: clamp(56px, 11vw, 120px); } }
@@ -1540,3 +1540,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .duo a { position: relative; }
 .duo a::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--sig-disc); background-size: 160% 160%; background-position: 50% 60%; opacity: .7; pointer-events: none; mix-blend-mode: screen; }
 @media (prefers-reduced-motion: reduce) { .hx-short::before, .hx-home::before { animation: none; } }
+
+/* black and white photo files take a holo tint when they turn on, until the color originals arrive */
+.photo, .hx-p { isolation: isolate; }
+.tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(125deg, #3FCFEF 0%, #4355D6 32%, #6757D5 52%, #CE74BE 74%, #F0CD51 100%); mix-blend-mode: color; opacity: 0; transition: opacity .9s var(--ex); }
+.hx-p .tint { z-index: 0; }
+.hx-p .hx-cap { z-index: 3; }
+.hx-p.on .tint { opacity: .62; }
+.photo:hover .tint, a:hover .photo .tint, .photo.live .tint, .row:hover .tint, .card:hover .tint, .duo a:hover .tint { opacity: .7; }
