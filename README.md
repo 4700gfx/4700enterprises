@@ -5,8 +5,8 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - `dist/` is the finished static site: 8 pages + 404, no build step needed to host it. Upload the folder to any static host.
 - `preview/index.html` is the same site in one file, for review in Claude (palette switcher at bottom left).
 - Rebuild after any change: `python3 src/build.py` (or `python3 src/build.py holo` / `cinematic` to set the palette).
-- Content: edited in the CMS at /admin and stored in `content/` (see CMS.md). `src/content.py` holds the rest and the defaults. Styles: `src/site.css` + `src/palettes.css`. Behavior: `src/site.js`.
-- CMS: `admin/` (editor settings), `api/` (GitHub sign-in), `src/cms_content.py` (reads content/), `src/cms_admin.py` (puts the editor in dist/admin). Full guide in CMS.md.
+- Content: the catalog and page words are in `content/*.json` (for the Label OS dashboard to edit); `src/content.py` holds the rest and the defaults. Styles: `src/site.css` + `src/palettes.css`. Behavior: `src/site.js`.
+- `src/cms_content.py` reads content/ and replaces the matching values in content.py (list at its top). `src/cms_export.py` rewrites content/ from content.py.
 
 ## Palette options
 - chrome (picked by Shekelton Dec 25, matched to the new logo Dec 27): black to white chrome, with the logo disc's light as the accent: cyan #3FCFEF, blue #4355D6, violet #6757D5, pink #CE74BE, gold #F0CD51. Light mode uses the dark chrome logo and the blue as its accent.

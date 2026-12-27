@@ -553,7 +553,7 @@ BW_PHOTOS = {'artist-baloww', 'artist-biig-geech', 'baloww-outside', 'f-blackmon
 
 
 # ---------- CMS ----------
-# Content edited in the CMS (/admin) lives in content/ and replaces the matching values above.
+# Content in content/*.json (edited from the Label OS dashboard) replaces the matching values above.
 # See src/cms_content.py for the list. PHOTO_FILES maps photo names to files that aren't .jpg.
 PHOTO_FILES = {}
 from cms_content import apply as _cms_apply  # noqa: E402

@@ -4,7 +4,7 @@ content.py calls apply(globals()) at its end, so build.py sees the CMS content
 without any other change. Each part is only replaced when its JSON exists, so the
 site still builds from content.py alone. Set CMS_OFF=1 to ignore content/.
 
-Edited in the CMS (/admin) or in content/:
+Edited in content/ (by the Label OS dashboard or by hand):
   content/roster/*.json     artists and producers (ARTISTS, PRODUCERS, PEOPLE, photos, Spotify and Apple links)
   content/releases/*.json   releases (RELEASES, COVERS, SPOTIFY_ALBUM)
   content/beats/*.json      beats added in the CMS (CMS_BEATS; beats/beats.csv still works too)
