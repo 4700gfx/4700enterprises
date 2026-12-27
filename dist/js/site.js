@@ -798,3 +798,22 @@
   addEventListener('hashchange', function () { setTimeout(update, 60); });
   update();
 })();
+
+// the logo always goes home; on the home page it glides back to the top
+(function () {
+  const brand = document.querySelector('.brand');
+  if (!brand) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = document.querySelectorAll('[data-page]').length > 1;
+  brand.addEventListener('click', e => {
+    const onHome = preview ? ['', '#', '#home'].includes(location.hash.split('--')[0]) : /^\/(index(\.html)?)?$/.test(location.pathname);
+    if (!onHome) {
+      if (preview) { e.preventDefault(); location.hash = '#home'; }
+      return;
+    }
+    e.preventDefault();
+    if (preview && location.hash !== '#home') history.replaceState(null, '', '#home');
+    else if (!preview && location.hash) history.replaceState(null, '', '/');
+    scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();

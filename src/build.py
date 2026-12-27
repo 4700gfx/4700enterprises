@@ -51,7 +51,7 @@ class Mode:
     def link(self, page, anchor=""):
         if self.preview:
             return "#" + page + ("--" + anchor if anchor else "")
-        base = "index.html" if page == "home" else page + ".html"
+        base = "/" if page == "home" else "/" + page
         return base + ("#" + anchor if anchor else "")
 
     def photo_src(self, name):
@@ -256,7 +256,7 @@ def cta_band(m):
     <h2 class="display chrome" id="cta2-h">Got a record? Let’s build the rollout.</h2>
     <p class="lead">Our producers and engineers work with artists outside the roster too. Bring the song, and we’ll handle the studio, the plan and the push.</p>
     <ul class="cta2-tags">{tags}</ul>
-    <a class="cta-go" href="{m.link("services", "start")}"><span class="cta-go-t"><span class="roll" data-t="Start a project">Start a project</span></span><span class="cta-go-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></span></a>
+    {go_bar("Start a project", m.link("services", "start"))}
     <p class="cta2-note">Every project gets its own quote. We reply within 1 to 3 business days.</p>
   </div>
   <div class="cta2-art rv" style="--d:2" aria-hidden="true">
@@ -278,6 +278,113 @@ def press_band(m):
   <div class="pk-grid">{t}</div>
   <div class="pk-foot rv"><div class="pk-nums">{st}</div>{btn("Open the press kit", m.link("press"))}</div>
 </div></section>'''
+
+
+
+ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def go_bar(label, href, cls=""):
+    """The wide slanted chrome bar with the black arrow end."""
+    return (f'<a class="cta-go {cls}" href="{e(href)}"><span class="cta-go-t"><span class="roll" data-t="{e(label)}">{e(label)}</span></span>'
+            f'<span class="cta-go-a" aria-hidden="true">{ARROW}</span></a>')
+
+
+NEXT_ORDER = ["roster", "releases", "beats", "merch", "services", "about", "press", "contact"]
+NEXT_INFO = {
+    "roster": ("The roster", "Meet the artists and producers", lambda: C.ARTIST_PHOTOS["baloww"][0]),
+    "releases": ("Releases", "Ten years of records", lambda: C.COVERS.get("Earth Tones")),
+    "beats": ("Beat store", "Leases from $29.99", lambda: C.PRODUCER_PHOTOS["blackmon-don"]),
+    "merch": ("Merch", "Printed when you order", lambda: "merch-crew-black"),
+    "services": ("Services", "Work with the 4700 team", lambda: C.GROUP_PHOTO),
+    "about": ("Our story", "2017 to 2027", lambda: C.GROUP_PHOTO),
+    "press": ("Press kit", "Bios, facts and logos", lambda: C.ARTIST_PHOTOS["biig-geech"][0]),
+    "contact": ("Contact", "Projects, beats and press", lambda: C.ARTIST_PHOTOS["biig-geech"][1]),
+}
+
+
+def next_band(m, pid):
+    """A large link to the next page, so every page ends somewhere to go."""
+    if pid not in NEXT_ORDER:
+        nxt = "roster"
+    else:
+        nxt = NEXT_ORDER[(NEXT_ORDER.index(pid) + 1) % len(NEXT_ORDER)]
+    t, sub, pic = NEXT_INFO[nxt]
+    n = pic()
+    bw = n in C.BW_PHOTOS
+    img = (f'<span class="nx-ph{" bw" if bw else ""}"><img src="{m.photo_src(n)}" alt="" loading="lazy" decoding="async">'
+           f'{"<span class=tint aria-hidden=true></span>" if bw else ""}</span>') if n else ""
+    return f'''<section class="nx" aria-label="Next page"><a class="wrap nx-in" href="{m.link(nxt)}">
+  <span class="nx-l"><span class="label"><i></i>Up next</span><span class="nx-t chrome">{e(t)}</span><span class="nx-s">{e(sub)}</span></span>
+  {img}<span class="nx-a" aria-hidden="true">{ARROW}</span>
+</a></section>'''
+
+
+def how_buy():
+    st = [("Pick a beat", "Press play on any row and find the one that fits your song."),
+          ("Pick a license", "Basic, Premium, Unlimited or Exclusive. Each one lists what it covers."),
+          ("Get your files", "Your download links come by email right after checkout.")]
+    return '<ol class="hb">' + "".join(f'<li class="rv" style="--d:{k}"><span class="hb-n">0{k + 1}</span><b>{e(a)}</b><p>{e(b)}</p></li>' for k, (a, b) in enumerate(st)) + "</ol>"
+
+
+def lic_table():
+    names = [n for n, p, d, x in C.LICENSES]
+    prices = [p for n, p, d, x in C.LICENSES]
+    rows = [("File", ["MP3", "WAV", "WAV and track outs", "WAV and track outs"]),
+            ("Streams", ["Up to 25,000", "Up to 100,000", "Unlimited", "Unlimited"]),
+            ("Music videos", ["1", "1", "Unlimited", "Unlimited"]),
+            ("Paid live shows", ["No", "Yes", "Yes", "Yes"]),
+            ("Beat stays on the store", ["Yes", "Yes", "Yes", "No, it’s yours alone"])]
+    head = "".join(f'<th scope="col"{" class=pick" if i == 1 else ""}><span>{e(n)}</span><b>{e(p)}</b></th>' for i, (n, p) in enumerate(zip(names, prices)))
+    body = "".join("<tr><th scope=\"row\">" + e(r) + "</th>" + "".join(f'<td{" class=pick" if i == 1 else ""}{" data-no" if v == "No" else ""}>{e(v)}</td>' for i, v in enumerate(vals)) + "</tr>" for r, vals in rows)
+    return f'<div class="cmp-wrap rv"><table class="cmp"><caption class="vh">What each license covers</caption><thead><tr><td></td>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def bundle_band(m):
+    return f'''<section class="band bundle" aria-labelledby="bd-h"><div class="wrap bd-in">
+  <div class="bd-cards rv" aria-hidden="true"><span>Lease</span><span>Lease</span><span class="free">Free</span></div>
+  <div class="bd-copy rv" style="--d:1"><p class="label"><i></i>Bundle deal</p><h2 class="display chrome" id="bd-h">Buy two leases, get a third free.</h2>
+  <p class="lead">Mix any lease types. The free one is the lowest priced of the three, and it comes off at checkout. Exclusives aren’t part of the deal.</p>
+  {go_bar("Browse the beats", m.link("beats", "bt-h"))}</div>
+</div></section>'''
+
+
+def producer_strip(m):
+    people = [(s, n) for s, n, r, b in C.PRODUCERS]
+    cards = "".join(f'<a class="pst rv" style="--d:{i % 6}" href="{m.link("roster", s)}">{person_photo(m, s, n)}<b>{e(n)}</b><span>{count_for(s)} release{"s" if count_for(s) != 1 else ""}</span></a>' for i, (s, n) in enumerate(people))
+    return f'<div class="pstrip">{cards}</div>'
+
+
+def custom_band(m):
+    return f'''<section class="band grain custom" aria-labelledby="cu-h"><div class="wrap cu-in">
+  <div class="rv"><p class="label"><i></i>Exclusives</p><h2 class="display chrome" id="cu-h">Want a beat nobody else can use?</h2>
+  <p class="lead">Buy any beat outright and it comes off the store for good, with track outs included. Exclusives start at $499. Tell us which beat, and we’ll reply with a price.</p></div>
+  <div class="rv cu-go" style="--d:2">{go_bar("Make an offer", m.link("contact", "form"))}<p class="cta2-note">We reply within 1 to 3 business days.</p></div>
+</div></section>'''
+
+
+def merch_steps():
+    st = [("Order", "Pick your piece, color and size, then check out."),
+          ("Printed for you", "Each piece is printed when you order it, so nothing sits on a shelf."),
+          ("Shipped to your door", "Shipping is worked out at checkout, based on where it’s going.")]
+    return '<ol class="hb mz">' + "".join(f'<li class="rv" style="--d:{k}"><span class="hb-n">0{k + 1}</span><b>{e(a)}</b><p>{e(b)}</p></li>' for k, (a, b) in enumerate(st)) + "</ol>"
+
+
+def merch_colors():
+    seen = []
+    for p in C.MERCH:
+        for c in p[4]:
+            if c not in seen:
+                seen.append(c)
+    sw = "".join(f'<li class="rv" style="--d:{k % 8}"><i style="background:{COLOR_HEX[c]}"></i><b>{e(c)}</b><span>{", ".join(e(p[2]) for p in C.MERCH if c in p[4])}</span></li>' for k, c in enumerate(seen))
+    return len(seen), f'<ul class="mz-colors">{sw}</ul>'
+
+
+def contact_quick(m):
+    q = [("Want to work with us?", "Studio, marketing, management and more. Start with the project form.", "Start a project", m.link("services", "start")),
+         ("Help with a beat order?", "Email us with your order number. Most answers are in the beat store FAQ.", "Read the FAQ", m.link("beats", "fq-h")),
+         ("Writing about 4700?", "Bios, the fact sheet, logos and press photos are ready to download.", "Open the press kit", m.link("press"))]
+    return '<div class="qa">' + "".join(f'<a class="qa-c rv" style="--d:{k}" href="{h}"><span class="hb-n">0{k + 1}</span><b>{e(t)}</b><p>{e(d)}</p><span class="qa-go">{e(l)} <span aria-hidden="true">→</span></span></a>' for k, (t, d, l, h) in enumerate(q)) + "</div>"
 
 
 # ---------- pages ----------
@@ -560,7 +667,8 @@ def page_roster(m):
   {sec("02", "Producers", "The producers behind the 4700 sound", "Every one of them is still part of the team, making records for the roster, for outside artists and for the beat store.").replace('class="h1"', 'class="h1" id="pr"')}
   <div class="grid g3">{prods}</div>
 </div></section>
-{cta_band(m)}'''
+{cta_band(m)}
+{next_band(m, "roster")}'''
 
 
 def page_releases(m):
@@ -586,7 +694,8 @@ def page_releases(m):
   <div class="rel-grid">{cards}</div>
   <p class="empty" hidden>Nothing here yet. New music is on the way.</p>
 </div></section>
-{signup(m, "Get new releases and beat drops in your inbox before anyone else. No spam, just music.", "rel")}'''
+{signup(m, "Get new releases and beat drops in your inbox before anyone else. No spam, just music.", "rel")}
+{next_band(m, "releases")}'''
 
 
 def beat_rows(m, beats):
@@ -620,6 +729,9 @@ def page_beats(m):
     <div class="btns" style="margin:0"><button type="button" class="btn" data-open-beat>Choose a license</button></div>
   </div>
 </div></section>
+<section class="band" aria-labelledby="hb-h" style="padding-top:0"><div class="wrap">
+  <h2 class="vh" id="hb-h">How buying a beat works</h2>{how_buy()}
+</div></section>
 <section class="band grain" aria-labelledby="bt-h"><div class="wrap" data-filterable>
   {sec("01", "Beats", "Latest beats").replace('class="h1"', 'class="h1" id="bt-h"')}
   <div class="tools tools3">
@@ -635,17 +747,24 @@ def page_beats(m):
 <section class="band" id="terms" aria-labelledby="lic-h"><div class="wrap">
   {sec("02", "Licenses", "Pick a license").replace('class="h1"', 'class="h1" id="lic-h"')}
   <div class="grid g4">{tiers}</div>
-  <p class="deal rv">Buy any two leases, get a third free.</p>
+  {lic_table()}
   <p class="small mute rv" style="max-width:70ch">License terms in short: credit the producer as “Prod. by [producer name]” wherever the song is released, and each lease covers the streams and videos listed above. Upgrade to the next license and your song stays up. Full license terms to add.</p>
 </div></section>
-<section class="band grain" aria-labelledby="sp-h"><div class="wrap">
-  {sec("03", "Sample packs", "Sample packs", "Drums, loops and one shots from the 4700 sound, $24.99 per pack. Royalty free for use in your own records.").replace('class="h1"', 'class="h1" id="sp-h"')}
+{bundle_band(m)}
+<section class="band grain" aria-labelledby="mk-h"><div class="wrap">
+  {sec("03", "The producers", "Made by the 4700 producers", "Every beat in the store comes from the producers behind ten years of 4700 records.").replace('class="h1"', 'class="h1" id="mk-h"')}
+  {producer_strip(m)}
+</div></section>
+<section class="band" aria-labelledby="sp-h"><div class="wrap">
+  {sec("04", "Sample packs", "Sample packs", "Drums, loops and one shots from the 4700 sound, $24.99 per pack. Royalty free for use in your own records.").replace('class="h1"', 'class="h1" id="sp-h"')}
   <div class="grid g3">{packs}</div>
 </div></section>
 <section class="band light" aria-labelledby="fq-h"><div class="wrap" style="max-width:900px">
-  {sec("04", "Questions", "Short FAQ").replace('class="h1"', 'class="h1" id="fq-h"')}
+  {sec("05", "Questions", "Short FAQ").replace('class="h1"', 'class="h1" id="fq-h"')}
   {faq}
-</div></section>'''
+</div></section>
+{custom_band(m)}
+{next_band(m, "beats")}'''
 
 
 COLOR_HEX = {"Black": "#0b0b0c", "White": "#f4f4f5", "Silver": "#b9b9be", "Carbon Grey": "#55575b", "Charcoal Heather": "#3f4044", "Maroon": "#5a1a28", "Navy Blazer": "#1e2440", "Team Royal": "#1d3d8c"}
@@ -702,6 +821,7 @@ def page_merch(m):
   <div class="prod-meta"><div><p class="label">{e(cat)}</p><h3>{e(t)}</h3></div><b><small>From</small> {money(lo)}</b></div>
   <div class="swatch">{sw}<span class="small mute">{len(colors)} color{"s" if len(colors) > 1 else ""} · {e(sizes[0])} to {e(sizes[-1])}</span></div>
 </article>'''
+    ncol, mcol = merch_colors()
     hoodie = C.MERCH[0]
     hsw = "".join(f'<i style="background:{COLOR_HEX[c]}" title="{e(c)}"></i>' for c in hoodie[4])
     return phead(m, "Merch", "Merch", "Hoodies, tees and long sleeves from the 4700 store.") + f'''
@@ -722,13 +842,17 @@ def page_merch(m):
   <div class="prod-grid">{cards}</div>
   <p class="empty" hidden>Nothing here yet. New merch is on the way.</p>
 </div></section>
-<section class="band" aria-label="How merch works"><div class="wrap">
-  <div class="grid g3">
-    <div class="card rv"><p class="label">Made to order</p><p>Each piece is printed when you order it, so nothing sits on a shelf.</p></div>
-    <div class="card rv" style="--d:1"><p class="label">Shipping</p><p>Shipping is worked out at checkout, based on where it’s going.</p></div>
-    <div class="card rv" style="--d:2"><p class="label">Questions</p><p>Email {e(C.EMAIL)} with your order number.</p></div>
-  </div>
-</div></section>'''
+<section class="band" aria-labelledby="mw-h"><div class="wrap">
+  {sec("02", "How it works", "Made to order").replace('class="h1"', 'class="h1" id="mw-h"')}
+  {merch_steps()}
+  <p class="small mute rv" style="margin-top:18px">Questions about an order? Email <span class="mail">{e(C.EMAIL)}</span> with your order number. Returns are on the <a href="{m.link("policies")}">store policies</a> page.</p>
+</div></section>
+<section class="band grain" aria-labelledby="mc-h"><div class="wrap">
+  {sec("03", "Colors", f"{ncol} colors across the line").replace('class="h1"', 'class="h1" id="mc-h"')}
+  {mcol}
+</div></section>
+{signup(m, "Get merch restocks, new drops and label news in your inbox. No spam.", "mz")}
+{next_band(m, "merch")}'''
 
 def page_services(m):
     acc = "".join(f'''<details class="rv"{" open" if i == 0 else ""}><summary><span><small>0{i + 1}</small>{e(n)}</span></summary><div class="inner"><div><p class="lead">{e(d)}</p><div class="tags">{"".join(f"<span>{e(t)}</span>" for t in C.SERVICE_TAGS[n])}</div></div>{btn("Start a project", m.link("services", "start"), alt=True, sm=True)}</div></details>''' for i, (n, d) in enumerate(C.SERVICES))
@@ -766,7 +890,8 @@ def page_services(m):
     </form>
     <p class="done" role="status">Thanks, we have your project. Someone from 4700 will reply within 1 to 3 business days.<small></small></p>
   </div>
-</div></section>'''
+</div></section>
+{next_band(m, "services")}'''
 
 
 def team_strip(m):
@@ -802,7 +927,9 @@ def page_about(m):
   <h2 class="display chrome" style="font-size:var(--fs-display-l);max-width:18ch">From North Miami and Miami Gardens to wherever you are listening.</h2>
   <p class="lead" style="margin-top:18px">Thank you for ten years. Here is to the next ten.</p>
   <div class="btns">{btn("Hear the music", m.link("releases"))}</div>
-</div></section>'''
+</div></section>
+{cta_band(m)}
+{next_band(m, "about")}'''
 
 
 def socials_row():
@@ -833,7 +960,12 @@ def page_contact(m):
     </form>
     <p class="done" role="status">Thanks, your message is in. We will reply soon.<small></small></p>
   </div>
-</div></section>'''
+</div></section>
+<section class="band grain" aria-labelledby="qa-h"><div class="wrap">
+  {sec("03", "Quick answers", "Looking for something else?").replace('class="h1"', 'class="h1" id="qa-h"')}
+  {contact_quick(m)}
+</div></section>
+{next_band(m, "contact")}'''
 
 
 def page_press(m):
@@ -878,7 +1010,8 @@ def page_press(m):
     <div class="dl-row"><div><b>Artist one sheets</b><p class="small mute" style="margin:4px 0 0">Baloww and Biig Geech</p></div><span class="ph-tag" style="position:static">To add</span></div>
   </div>
   <div class="btns">{zipb}</div>
-</div></section>'''
+</div></section>
+{next_band(m, "press")}'''
 
 
 SHEETS = '''<dialog id="release" class="sheet" aria-labelledby="rs-t"><div class="dlg">
