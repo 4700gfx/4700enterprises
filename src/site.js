@@ -671,9 +671,9 @@
     pre.classList.add('done', 'out');
     try { sessionStorage.setItem('4700-pre', '1'); } catch (e) {}
     setTimeout(startHeroes, 380);
-    setTimeout(() => pre.classList.add('gone'), 1300);
+    setTimeout(() => pre.classList.add('gone'), 950);
   };
-  if (!pre || reduce) { pre?.classList.add('done', 'gone'); startHeroes(); }
+  if (!pre || reduce || seen) { pre?.classList.add('done', 'gone'); startHeroes(); }
   else {
     if (seen) pre.classList.add('quick');
     const n = $('[data-pre-n]', pre), bar = $('[data-pre-bar]', pre), disc = $('[data-pre-disc]', pre);
@@ -690,7 +690,7 @@
       if (n) n.textContent = String(Math.round(shown)).padStart(2, '0');
       if (bar) bar.style.setProperty('--p', shown / 100);
       if (disc && !disc.classList.contains('dragging') && !disc.classList.contains('thrown')) { auto += 2.2 + (1 - shown / 100) * 3; disc.style.setProperty('--rot', auto + 'deg'); }
-      if (shown > 97 || t - t0 > 2200) { if (n) n.textContent = '100'; setTimeout(finishPre, seen ? 0 : 140); return; }
+      if (shown > 97 || t - t0 > 1500) { if (n) n.textContent = '100'; setTimeout(finishPre, seen ? 0 : 140); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

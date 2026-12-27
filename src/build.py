@@ -1173,7 +1173,7 @@ def head(title, desc, extra=""):
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<script>document.documentElement.classList.add('js');try{{var t=localStorage.getItem('4700-theme');if(t==='light'||t==='dark')document.documentElement.dataset.mode=t}}catch(e){{}}</script>'''
+<script>document.documentElement.classList.add('js');try{{if(sessionStorage.getItem('4700-pre')==='1')document.documentElement.classList.add('pre-seen')}}catch(e){{}}try{{var t=localStorage.getItem('4700-theme');if(t==='light'||t==='dark')document.documentElement.dataset.mode=t}}catch(e){{}}</script>'''
 
 
 def build_site(out):

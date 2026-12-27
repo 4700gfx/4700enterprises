@@ -1668,3 +1668,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .qa-c:focus-visible { outline: 2px solid var(--hlc); outline-offset: 3px; }
 @media (min-width: 860px) { .qa { grid-template-columns: repeat(3, 1fr); } }
 .tier .tag { position: static; display: inline-block; justify-self: start; align-self: flex-start; width: max-content; margin: 0 0 10px; }
+.pre-seen .pre { display: none !important; }
+.pre-cur { transition-duration: .75s; }
+.pre.out .pre-cur-a, .pre.out .pre-cur-b { transition-delay: .05s; }
