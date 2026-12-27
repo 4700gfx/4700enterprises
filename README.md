@@ -6,7 +6,7 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - `preview/index.html` is the same site in one file, for review in Claude (palette switcher at bottom left).
 - Rebuild after any change: `python3 src/build.py` (or `python3 src/build.py holo` / `cinematic` to set the palette).
 - Content: the catalog and page words are in `content/*.json` (for the Label OS dashboard to edit); `src/content.py` holds the rest and the defaults. Styles: `src/site.css` + `src/palettes.css`. Behavior: `src/site.js`.
-- `src/cms_content.py` reads content/ and replaces the matching values in content.py (list at its top). `src/cms_export.py` rewrites content/ from content.py.
+- `content/schema.yml` lists the collections and fields (the Label OS dashboard reads it). `src/cms_content.py` reads content/ and replaces the matching values in content.py (list at its top). `src/cms_export.py` rewrites content/ from content.py.
 
 ## Palette options
 - chrome (picked by Shekelton Dec 25, matched to the new logo Dec 27): black to white chrome, with the logo disc's light as the accent: cyan #3FCFEF, blue #4355D6, violet #6757D5, pink #CE74BE, gold #F0CD51. Light mode uses the dark chrome logo and the blue as its accent.
