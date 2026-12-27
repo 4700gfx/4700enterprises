@@ -1324,11 +1324,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 [data-mode="light"] .top.scrolled .nl-ind { background: rgba(0,0,0,.05); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
 [data-mode="light"] .top.scrolled .si { border-color: var(--c-line); color: var(--c-ink); }
 [data-mode="light"] .foot .si { color: var(--c-ink); }
-[data-mode="light"] .hx-short { background: radial-gradient(90% 90% at 85% 20%, rgba(67,85,214,.14), transparent 60%), radial-gradient(70% 70% at 0% 100%, rgba(63,207,239,.12), transparent 60%), #f4f4f6; color: var(--c-ink); }
-[data-mode="light"] .hx-short .hx-t .ln > span { background: linear-gradient(180deg, #111 0%, #3a3a3e 55%, #000 100%); -webkit-background-clip: text; background-clip: text; }
-[data-mode="light"] .hx-short .hx-hook, [data-mode="light"] .hx-short .hx-lead { color: var(--c-ink2); }
-[data-mode="light"] .hx-short .jump a { color: var(--c-ink2); border-color: var(--c-line); background: rgba(255,255,255,.6); }
-[data-mode="light"] .hx-short ~ * .top:not(.scrolled) { color: var(--c-ink); }
 [data-mode="light"] .row:hover { background: rgba(0,0,0,.03); }
 
 /* ---------- design system v4 signature (approved Dec 27): the lean, the cut, the rule and glint, the disc, chrome and holo ---------- */
@@ -1396,3 +1391,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .hx-p .hx-cap { z-index: 3; }
 .hx-p.on .tint { opacity: .62; }
 .photo:hover .tint, a:hover .photo .tint, .photo.live .tint, .row:hover .tint, .card:hover .tint, .duo a:hover .tint { opacity: .7; }
+
+/* round 8 fix: in the white version the page heads stay dark, so the header is clear over them */
+[data-mode="light"] .top:not(.scrolled) { background: transparent; border-color: transparent; box-shadow: none; }
+[data-mode="light"] .top:not(.scrolled) .dnav ul { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
