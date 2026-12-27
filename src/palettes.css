@@ -1,0 +1,31 @@
+/* Three palette options for review (Dec 25, 2026). The site uses the one set on <html data-palette>.
+   chrome:    the Dec 27 chrome logo: black to white with the disc's iridescent light as the accent.
+   holo:      chrome plus the iridescent sweep from the rev-2 mockup and the CD reference photo, used only as light (disc, glints, highlights).
+   cinematic: warm black and bone with one muted gold, from the reference sites (North Archive, TNIN3TY). */
+:root, [data-palette="chrome"] {
+  /* Dec 27: matched to the new chrome logo. Chrome greys carry the page; the disc's light
+     (cyan, blue, violet, pink, gold) is used only as light: glows, rules, focus, the disc. */
+  --hl: #4355D6; --hl-on-dark: #3FCFEF;
+  --sheen: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 36%, #DDF7FF 45%, #D3CCFF 52%, #FFEFC2 58%, #FFFFFF 66%, #BFC0C6 100%);
+  --d1: #3FCFEF; --d2: #4355D6; --d3: #6757D5; --d4: #CE74BE; --d5: #F0CD51;
+  --glow: rgba(103,87,213,.34);
+  --holo: linear-gradient(110deg, #3FCFEF 0%, #4355D6 28%, #6757D5 50%, #CE74BE 72%, #F0CD51 100%);
+  --rule: linear-gradient(90deg, transparent, #3FCFEF 20%, #6757D5 50%, #F0CD51 80%, transparent);
+}
+[data-palette="holo"] {
+  --hl: #5B3DF5; --hl-on-dark: #35D7FF;
+  --sheen: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 40%, #A6EEFF 48%, #B9A2FF 55%, #FFA3EA 62%, #FFFFFF 72%, #C2C2C6 100%);
+  --d1: #35D7FF; --d2: #4D7CFF; --d3: #9B5CFF; --d4: #FF4FD8; --d5: #FFD36E;
+  --glow: rgba(155,92,255,.42);
+  --rule: linear-gradient(90deg, transparent, #35D7FF 20%, #9B5CFF 50%, #FF4FD8 80%, transparent);
+}
+[data-palette="cinematic"] {
+  --p-gray-0: #F3EEE6; --p-gray-50: #EDE7DC; --p-gray-100: #E6DFD3; --p-gray-200: #D2C8B8; --p-gray-300: #B9AD99;
+  --p-gray-500: #8A8073; --p-gray-600: #645C52; --p-gray-700: #3B352F; --p-gray-800: #28231F;
+  --p-gray-850: #1C1916; --p-gray-900: #12100E; --p-gray-950: #0A0908;
+  --hl: #7A5C2A; --hl-on-dark: #C9A46A;
+  --sheen: linear-gradient(180deg, #F3EEE6 0%, #F3EEE6 42%, #C9A46A 50%, #F3EEE6 62%, #B9AD99 100%);
+  --d1: #F3EEE6; --d2: #C9A46A; --d3: #F3EEE6; --d4: #8A8073; --d5: #E9D3A8;
+  --glow: rgba(201,164,106,.35);
+  --rule: linear-gradient(90deg, transparent, #8A8073 20%, #C9A46A 50%, #8A8073 80%, transparent);
+}

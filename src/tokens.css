@@ -1,0 +1,118 @@
+/* 4700 Enterprises design system v3: palette and type from the approved logo (Dec 25, 2026)
+   The logo is pure black and white with chrome highlights, so the palette is a neutral
+   chrome scale (no warm tint) from true black to white. Same three layers as v2:
+   primitives (--p-*), brand slots (--brand-*), roles (--c-*, --font-*).
+   Holo accents come from the color chrome logo (Dec 27). v4 adds signature shapes (slant, cut corners, glint, disc).
+   Logo files: chrome (primary on black), white (one color on dark), black (one color on light).
+   Fonts are the closest free matches to the logo, not the logo's own lettering (Shekelton chose them Dec 25):
+     display  Saira Expanded (Saira at width 125), Black Italic, for the 4700 ENTERPRISES wordmark style
+     text     Montserrat, for the spaced PUBLISHING & PRODUCTION COMPANY line
+     mono     Geist Mono, kept for data (BPM, key, codes) */
+:root {
+  /* 1. primitives: neutral chrome scale */
+  --p-gray-0: #FFFFFF;    /* chrome white */
+  --p-gray-50: #FAFAFA;
+  --p-gray-100: #F2F2F3;
+  --p-gray-200: #DCDCDE;
+  --p-gray-300: #C2C2C6;  /* silver */
+  --p-gray-500: #8C8C91;
+  --p-gray-600: #646469;
+  --p-gray-700: #3A3A3E;
+  --p-gray-800: #262629;  /* graphite */
+  --p-gray-850: #1C1C1F;
+  --p-gray-900: #111113;
+  --p-gray-950: #000000;  /* logo black */
+
+  /* 2. brand slots, set from the logo */
+  --brand-accent: var(--p-gray-950);
+  --brand-accent-hover: var(--p-gray-800);
+  --brand-on-accent: var(--p-gray-0);
+  /* chrome and holo colors sampled from the color chrome logo (Dec 27) */
+  --brand-chrome-1: #FFFFFF; --brand-chrome-2: #DBDBDD; --brand-chrome-3: #B5B6B9; --brand-chrome-4: #8C8C8E; --brand-chrome-5: #69696B; --brand-chrome-6: #39393A;
+  --brand-chrome: linear-gradient(180deg, #FFFFFF 0%, #DBDBDD 38%, #8C8C8E 50%, #F2F2F3 58%, #B5B6B9 100%); /* chrome sweep for large display type on black */
+  --brand-holo-blue: #2F8CF5;    /* the CD's iridescence: highlights only, never body text */
+  --brand-holo-violet: #8A5CE6;
+  --brand-holo-pink: #E37FD6;
+  --brand-holo-gold: #F5CE45;
+  --brand-holo-cyan: #2EE6D0;
+  --brand-holo: linear-gradient(120deg, #2EE6D0 0%, #2F8CF5 30%, #8A5CE6 55%, #E37FD6 75%, #F5CE45 100%); /* thin rules, playing waveform, hover glints */
+  --brand-font-display: "Saira", "Saira Expanded", ui-sans-serif, system-ui, sans-serif;
+  --brand-font-display-stretch: 125%;     /* Saira at width 125 = Saira Expanded */
+  --brand-font-display-weight: 900;       /* Black */
+  --brand-font-display-style: italic;
+  --brand-font-text: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --brand-font-mono: "Geist Mono", ui-monospace, monospace;
+  /* signature shapes (v4, Dec 27): each one comes from a part of the logo */
+  --sig-slant: -12deg;              /* the lettering's lean: buttons, chips, tags and the play bar use skewX(var(--sig-slant)) and counter-skew their text */
+  --sig-cut-sm: 10px;               /* cut corners instead of rounding: inputs, chips */
+  --sig-cut-md: 22px;               /* beat rows, small cards */
+  --sig-cut-lg: 36px;               /* release and artist cards */
+  --sig-cut-xl: 48px;               /* hero panels */
+  --sig-clip-md: polygon(0 0, calc(100% - var(--sig-cut-md)) 0, 100% var(--sig-cut-md), 100% 100%, var(--sig-cut-md) 100%, 0 calc(100% - var(--sig-cut-md)));
+  --sig-clip-lg: polygon(0 0, calc(100% - var(--sig-cut-lg)) 0, 100% var(--sig-cut-lg), 100% 100%, var(--sig-cut-lg) 100%, 0 calc(100% - var(--sig-cut-lg)));
+  --sig-rule: 2px;                  /* the hairline under ENTERPRISES: under every section title, ending in a glint */
+  --sig-holo-edge: 4px;             /* holo sweep along the bottom of cards and the hero */
+  --sig-glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z' fill='white'/%3E%3C/svg%3E"); /* the logo's star glint: new drops, active nav link, end of rules */
+  --sig-disc: repeating-radial-gradient(ellipse 100% 42% at 75% 50%, transparent 0 26px, rgba(255,255,255,0.06) 26px 28px); /* CD rings behind heroes; spins slowly on the playing track */
+  --sig-chrome-button: linear-gradient(180deg, #FFFFFF 0%, #DBDBDD 38%, #8C8C8E 50%, #F2F2F3 58%, #B5B6B9 100%);
+  --brand-logo-h-nav: 40px;               /* full lockup is about 3.1:1, so 40px keeps the tagline legible */
+  --brand-logo-h-nav-m: 32px;
+  --brand-photo-filter: grayscale(1);
+
+  /* 3. roles: color (contrast on --c-bg unless noted) */
+  --c-bg: var(--p-gray-100);
+  --c-surface: var(--p-gray-50);
+  --c-line: var(--p-gray-200);
+  --c-plat: var(--p-gray-300);     /* silver: quiet labels, disabled; 11.8:1 on black */
+  --c-mute: var(--p-gray-600);     /* 5.3:1 */
+  --c-ink2: var(--p-gray-700);     /* 10.1:1 */
+  --c-ink: var(--p-gray-950);      /* 18.8:1 */
+  --c-inv: var(--p-gray-950);      /* black, matches the logo background */
+  --c-inv2: var(--p-gray-900);
+  --c-invline: var(--p-gray-850);
+  --c-invmute: var(--p-gray-500);  /* 6.3:1 on black */
+  --c-graph: var(--p-gray-800);    /* white on it 15.1:1 */
+  --c-white: var(--p-gray-0);
+  --c-accent: var(--brand-accent);
+  --c-accent-hover: var(--brand-accent-hover);
+  --c-on-accent: var(--brand-on-accent);
+  --c-focus: var(--c-ink);
+  --c-error: var(--c-ink);
+
+  /* 3. roles: type */
+  --font-display: var(--brand-font-display);
+  --font-sans: var(--brand-font-text);
+  --font-mono: var(--brand-font-mono);
+  --fw-light: 300; --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-black: 900;
+  --fs-display-xl: clamp(48px, 7vw, 104px); --lh-display: 0.95; --ls-display: -0.01em; /* expanded face runs wide: smaller than v2 */
+  --fs-display-l: clamp(36px, 4.4vw, 64px);
+  --fs-h1: clamp(28px, 3vw, 44px); --lh-h1: 1.05;
+  --fs-h2: 28px; --lh-h2: 1.15;
+  --fs-h3: 20px; --lh-h3: 1.3;
+  --fs-body-l: 18px; --fs-body: 15px; --fs-small: 13px; --lh-body: 1.6;
+  --fs-label: 11px; --ls-label: 0.32em;  /* Montserrat, uppercase, wide like the logo tagline */
+  --fs-mono: 11px; --ls-mono: 0.08em;
+
+  /* space, radius, grid and motion: unchanged from v2 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --section-y: clamp(72px, 9vw, 128px);
+  --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-pill: 0px; /* v4: no rounding; shapes use the slant and cut corners above */
+  --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.12);
+  --grid-max: 1280px; --grid-cols: 12; --grid-gutter: 24px; --grid-margin: 80px;
+  --d-instant: 120ms; --d-quick: 200ms; --d-base: 320ms; --d-slow: 560ms; --d-page: 720ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --stagger: 60ms; --delay-content: 80ms; --move-distance: 24px; --hover-scale: 1.04;
+  --product-ratio: 4 / 5;
+  --countdown-roll: var(--d-quick);
+}
+@media (max-width: 960px) { :root { --grid-cols: 8; --grid-gutter: 16px; --grid-margin: 40px; } }
+@media (max-width: 640px) { :root { --grid-cols: 4; --grid-gutter: 12px; --grid-margin: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-quick: 0ms; --d-base: 0ms; --d-slow: 120ms; --d-page: 120ms; --move-distance: 0px; --hover-scale: 1; }
+}
+/* Font loading (Google Fonts):
+   https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@1,125,900&family=Montserrat:wght@300;400;500;600&display=swap
+   Display text then uses: font-family: var(--font-display); font-stretch: 125%; font-weight: 900; font-style: italic; text-transform: uppercase; */
