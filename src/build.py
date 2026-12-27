@@ -221,14 +221,16 @@ def person_photo(m, slug, name, cls=""):
 
 def signup(m, line, sid):
     return f'''
-<section class="band grain" aria-labelledby="su-{sid}">
+<section class="band grain su" aria-labelledby="su-{sid}">
   <div class="wrap signup">
-    <div class="rv"><p class="label"><i></i>Newsletter</p><h2 class="display shine" id="su-{sid}" style="font-size:var(--fs-display-l);margin-top:12px">Hear it first</h2><p class="lead" style="margin-top:14px">{e(line)}</p></div>
-    <div class="rv" style="--d:2">
+    <div class="rv"><p class="label"><i></i>Newsletter</p><h2 class="display shine" id="su-{sid}" style="font-size:var(--fs-display-l);margin-top:12px">Hear it first</h2><p class="lead" style="margin-top:14px">{e(line)}</p>
+      <ul class="su-perks"><li>New releases the day they drop</li><li>Beat drops and lease deals</li><li>Merch restocks and label news</li></ul></div>
+    <div class="rv su-side" style="--d:2">
+      <div class="su-covers" aria-hidden="true">{"".join(f'<img src="{m.photo_src(C.COVERS[r["t"]])}" alt="" loading="lazy" decoding="async" style="--k:{k}">' for k, r in enumerate([r for r in C.RELEASES if r["t"] in C.COVERS][:5]))}</div>
       <form data-form="signup" novalidate>
         <label class="vh" for="su-email-{sid}">Email address</label>
         <input type="email" id="su-email-{sid}" name="email" placeholder="Email address" autocomplete="email" required>
-        <button class="btn" type="submit">Sign up</button>
+        <button class="btn" type="submit"><span class="roll" data-t="Sign up">Sign up</span></button>
       </form>
       <p class="done" role="status">You’re on the list. Welcome to the 4700 family.<small></small></p>
     </div>
@@ -241,9 +243,40 @@ def htl():
 
 
 def cta_band(m):
-    return f'''<section class="band grain"><div class="wrap cta-band rv">
-  <div><p class="label"><i></i>Work with our team</p><h2 class="display chrome" style="font-size:var(--fs-display-l);margin-top:14px;max-width:16ch">Our producers and engineers work with artists outside the roster too.</h2></div>
-  <a class="cta-go" href="{m.link("services", "start")}"><span class="cta-go-t"><span class="roll" data-t="Start a project">Start a project</span></span><span class="cta-go-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></span></a>
+    """Work with us: copy, the five services as tags, the Start a project bar and a photo pair with the disc behind."""
+    tags = "".join(f'<li><span>0{k + 1}</span>{e(n)}</li>' for k, (n, d) in enumerate(C.SERVICES))
+    p1, p2 = "baloww-outside", "geech-garden"
+    def fig(n, cap, cls):
+        bw = n in C.BW_PHOTOS
+        return (f'<figure class="cta2-ph {cls}{" bw" if bw else ""}"><img src="{m.photo_src(n)}" alt="" loading="lazy" decoding="async">'
+                f'{'<span class="tint" aria-hidden="true"></span>' if bw else ""}<figcaption>{e(cap)}</figcaption></figure>')
+    return f'''<section class="band grain cta2" aria-labelledby="cta2-h"><div class="wrap cta2-in">
+  <div class="cta2-copy rv">
+    <p class="label"><i></i>Work with us</p>
+    <h2 class="display chrome" id="cta2-h">Got a record? Let’s build the rollout.</h2>
+    <p class="lead">Our producers and engineers work with artists outside the roster too. Bring the song, and we’ll handle the studio, the plan and the push.</p>
+    <ul class="cta2-tags">{tags}</ul>
+    <a class="cta-go" href="{m.link("services", "start")}"><span class="cta-go-t"><span class="roll" data-t="Start a project">Start a project</span></span><span class="cta-go-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></span></a>
+    <p class="cta2-note">Every project gets its own quote. We reply within 1 to 3 business days.</p>
+  </div>
+  <div class="cta2-art rv" style="--d:2" aria-hidden="true">
+    <div class="cta2-disc">{cd_svg()}</div>
+    {fig(p1, "Baloww", "a")}{fig(p2, "Biig Geech", "b")}
+  </div>
+</div></section>'''
+
+
+def press_band(m):
+    """Press kit teaser: what's inside as four tiles, three numbers, and the way in."""
+    tiles = [("01", "Bios", "Label, artists and producers"), ("02", "Fact sheet", "Dates, roster and releases"), ("03", "Logo files", "Chrome, white and black"), ("04", "Press photos", "Artists and the team")]
+    t = "".join(f'<a class="pk-tile rv" style="--d:{k}" href="{m.link("press")}"><span class="pk-n">{n}</span><b>{e(a)}</b><span>{e(b)}</span><span class="pk-go" aria-hidden="true">↗</span></a>' for k, (n, a, b) in enumerate(tiles))
+    nums = [("10", "Years independent"), (str(len(C.COVERS)), "Releases in the catalog"), (str(len(C.ARTISTS) + len(C.PRODUCERS)), "Artists and producers")]
+    st = "".join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in nums)
+    return f'''<section class="band pk" aria-labelledby="s8"><div class="wrap">
+  <div class="pk-head rv"><div><p class="label"><i></i>08 · Press kit</p><h2 class="h1" id="s8">Telling the 4700 story?</h2></div>
+  <p class="lead">Bios, the fact sheet, logos and press photos, ready to download. For interviews, email <span class="mail">{e(C.EMAIL)}</span>.</p></div>
+  <div class="pk-grid">{t}</div>
+  <div class="pk-foot rv"><div class="pk-nums">{st}</div>{btn("Open the press kit", m.link("press"))}</div>
 </div></section>'''
 
 
@@ -258,7 +291,7 @@ def hx_panels(m, panels, cls=""):
         hr = f' href="{e(href)}"' if href else ""
         bw = " bw" if ph_name in C.BW_PHOTOS else ""
         out += (f'<{tag} class="hx-p{on}{bw}" data-panel{hr} style="--i:{i}" aria-label="{e(t)}, {e(s)}">'
-                f'<img src="{m.photo_src(ph_name)}" alt="" loading="{"eager" if i < 2 else "lazy"}" decoding="async">'
+                f'<img src="{m.photo_src(ph_name)}" alt="" loading="{"eager" if i < 2 else "lazy"}"{' fetchpriority="high"' if i == 0 else ""} decoding="async">'
                 f'{'<span class="tint" aria-hidden="true"></span>' if bw else ""}'
                 f'<span class="hx-cap"><small>{i + 1:02d} · {e(s)}</small><b>{e(t)}</b></span></{tag}>')
     return f'<div class="hx-panels {cls}" data-panels>{out}</div>'
@@ -441,9 +474,7 @@ def page_home(m):
   </div>
 </section>
 {cta_band(m)}
-<section class="band" aria-labelledby="s8"><div class="wrap">
-  <div class="press-teaser rv"><div><p class="label"><i></i>08 · Press kit</p><h2 class="h1" id="s8" style="margin:10px 0 8px">Writing about 4700?</h2><p class="mute" style="margin:0">Bios, the fact sheet, logo files and press photos in one place.</p></div>{btn("Open the press kit", m.link("press"))}</div>
-</div></section>
+{press_band(m)}
 {signup(m, "New music, beat drops and news from 4700, straight to your inbox. No spam.", "home")}'''.replace('<h2 class="h1">New album: Earth Tones', '<h2 class="h1" id="s2">New album: Earth Tones').replace('<h2 class="h1">Two artists', '<h2 class="h1" id="s3">Two artists').replace(f'<h2 class="h1">{C.HOME_COPY["beats_t"]}', f'<h2 class="h1" id="s4">{C.HOME_COPY["beats_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["services_t"]}', f'<h2 class="h1" id="s5">{C.HOME_COPY["services_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["timeline_t"]}', f'<h2 class="h1" id="s6">{C.HOME_COPY["timeline_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["wwd"][0]}', f'<h2 class="h1" id="s1b">{C.HOME_COPY["wwd"][0]}')
 
 

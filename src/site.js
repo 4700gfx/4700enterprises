@@ -677,20 +677,20 @@
   else {
     if (seen) pre.classList.add('quick');
     const n = $('[data-pre-n]', pre), bar = $('[data-pre-bar]', pre), disc = $('[data-pre-disc]', pre);
-    const imgs = $$('img').filter(i => !i.closest('[hidden]')).slice(0, 14);
+    const imgs = $$('img').filter(i => !i.closest('[hidden]') && i.loading !== 'lazy').slice(0, 4);
     let loaded = 0, shown = 0, t0 = performance.now();
-    const minT = seen ? 450 : 1600;
+    const minT = seen ? 0 : 750;
     imgs.forEach(i => { if (i.complete) loaded++; else { i.addEventListener('load', () => loaded++, { once: true }); i.addEventListener('error', () => loaded++, { once: true }); } });
     let auto = 0;
     const tick = t => {
       const real = imgs.length ? loaded / imgs.length : 1;
       const timeP = Math.min(1, (t - t0) / minT);
       const target = Math.min(real, timeP) * 100;
-      shown += (target - shown) * .12;
+      shown += (target - shown) * .22;
       if (n) n.textContent = String(Math.round(shown)).padStart(2, '0');
       if (bar) bar.style.setProperty('--p', shown / 100);
       if (disc && !disc.classList.contains('dragging') && !disc.classList.contains('thrown')) { auto += 2.2 + (1 - shown / 100) * 3; disc.style.setProperty('--rot', auto + 'deg'); }
-      if (shown > 99.2 || t - t0 > 4500) { if (n) n.textContent = '100'; setTimeout(finishPre, seen ? 60 : 260); return; }
+      if (shown > 97 || t - t0 > 2200) { if (n) n.textContent = '100'; setTimeout(finishPre, seen ? 0 : 140); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
