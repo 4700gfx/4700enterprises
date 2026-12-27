@@ -13,9 +13,10 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - cinematic: warm black and bone with one muted gold, from the reference sites.
 
 ## Still placeholders
-- Photos: artist, producer and founder photos and 4 covers (Baloww Pendergrass, Geechie's Laboratory, Right On Brother, Babe) are low-res crops from the Dec 15 site designs. Swap in the original files. Still missing: Earth Tones cover, Miik's photo, every other cover, sample pack art.
-- Spotify / Apple Music / video links per release and per artist; label Spotify, Apple Music, Linktree; TikTok handle not found in the Dec 20 audit.
-- Beat catalog (titles, producers, BPM, key, length, audio). The 6 beat rows are samples; play buttons show the player but there is no audio.
+- Photos: artist, producer and founder photos are low-res crops from the Dec 15 site designs. Swap in the original files. Still missing: Miik's photo and sample pack art.
+- Covers: all 75 release covers are Spotify's artwork, captured from each artist's Spotify discography page on Dec 27 (src/photos/cover-*.jpg, 420px). Swap in the original artwork files for full quality.
+- Links: every release links to its Spotify page, and every artist and producer to their Spotify artist page (content.py SPOTIFY_ALBUM, SPOTIFY_ARTIST, read Dec 27). Apple Music artist pages found for Baloww, Biig Geech and Suppa only; release cards link to the artist page, not the release. Still missing: Apple Music for Blackmon Don and the other producers, Cordial's video, label Spotify, Linktree; TikTok handle not confirmed.
+- Beat catalog: the 6 beat rows are samples until beats/beats.csv has live rows (see Adding beats).
 - Forms send nothing until a form endpoint is set (SITE_CONFIG.formEndpoint in each page).
 - Checkout: cart works (beats, packs, merch), Stripe Checkout not connected (SITE_CONFIG.checkout).
 - Merch: the 3 products from the label's Printful account (read Dec 25, 2026): 4700 Enterprises Hoodie (Cotton Heritage M2580, Black/Maroon/Navy Blazer/Team Royal, $47.95 S-XL, $49.95 2XL, $51.95 3XL), 4700 Enterprises Crew Shirt (Cotton Heritage MC1086, Black/Carbon Grey/Charcoal Heather/White, $27.50 S-XL, $30 2XL, $32.50 3XL), 4700 Long Sleeve Shirt (Next Level 3601, Black, $25 S-XL, $27.50 2XL). Photos: Printful's black mockups for the crew and long sleeve (low-res, from the dashboard); every other color and the hoodie use drawn mockups (the hoodie has no mockup in Printful). Checkout and Printful order sync not connected. Merch copy is new and not yet approved.
@@ -33,17 +34,25 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 
 ## Still needed from Shekelton
 1. The site's web address (domain), a support phone number and the address to show publicly (Policies page and Stripe).
-2. Printful production time in days, and what Printful covers for misprints (Policies page), plus which cards the Stripe account accepts.
-3. The beat catalog: titles, producers, BPM, key, length, preview audio and the files buyers download.
-4. Original full-size photos, the Earth Tones cover, Miik's photo and the other release covers.
-5. Streaming links per release and artist, label Spotify, Apple Music and Linktree links, and the TikTok handle.
+2. Done Dec 27: Printful produces most items in 2 to 5 business days and covers misprinted, damaged or defective items reported within 30 days of delivery; Stripe takes Visa, Mastercard, American Express and Discover (plus Diners, JCB and UnionPay) on US accounts. Policies page updated.
+3. The beats: preview files named Title - Producer - BPM - Key - Genre (see Adding beats), plus the files buyers download.
+4. Original full-size photos and cover art files, and Miik's photo.
+5. Apple Music links for Blackmon Don and the producers, Cordial's video link, label Spotify and Linktree, and the TikTok handle.
 6. Okay on the new copy (lanes, why 4700, section titles, page hooks, merch and policies wording).
-7. Hosting and a staging repo; a form service account for the contact and project forms; Stripe for checkout.
+7. Vercel import of the GitHub repo (see Last steps); a form service account for the contact and project forms; Stripe for checkout.
 8. Later: sharper Printful mockups; the hoodie's WooCommerce store shows a sync error in Printful.
 
+## Adding beats
+1. Name each preview file Title - Producer - BPM - Key - Genre, for example `Midnight Run - Blackmon Don - 142 - F minor - Trap.mp3`. Use tagged previews here, never the files buyers pay for.
+2. Put the files in beats/previews/ (or send the folder here and I'll do the rest).
+3. Run `python3 src/beats_from_files.py`. Each file gets the next code (B-001, B-002 ...), is renamed to it, and gets a row in beats/beats.csv marked live.
+4. Open beats/beats.csv in Google Sheets or Excel to fix anything, set featured to yes on the beat to put up top, or set status to hidden to pull a beat.
+5. Rebuild and push. The store, filters, featured beat and player use the CSV, and the play buttons play the preview files. The sample rows disappear once one beat is live.
+Prices come from the license tiers, so nothing per beat is needed for those. The download files for buyers go with checkout (Stripe step below).
+
 ## Last steps to go live
-1. Repo: create a private GitHub repo for the site and connect it here, so changes can be pushed.
-2. Host: connect the repo to a static host (Netlify, Cloudflare Pages or Vercel). Build command: python3 src/build.py. Publish folder: dist.
+1. Repo: done Dec 27. The site is on main in github.com/4700gfx/4700enterprises (the repo is public; switch it to private in GitHub settings if you'd rather keep the code private, Vercel works either way).
+2. Vercel: sign in at vercel.com with GitHub, choose Add New > Project, import 4700gfx/4700enterprises and press Deploy. vercel.json already sets the build (python3 src/build.py --site-only) and output folder (dist). You get a .vercel.app address, and every push to main redeploys.
 3. Forms: make a form endpoint (for example Formspree) and set SITE_CONFIG.formEndpoint in build.py.
 4. Checkout: create Stripe Payment Links or Checkout for the leases and packs, with file delivery after payment, and set SITE_CONFIG.checkout. Merch orders need a small link from Stripe to Printful's order API (the active Printful store is a manual/API store).
 5. Domain: add the domain at the host, update the DNS records where the domain is registered, and wait for HTTPS.

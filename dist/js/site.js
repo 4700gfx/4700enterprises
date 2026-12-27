@@ -304,23 +304,29 @@
     if (b) { const holder = b.closest('[data-beat]'); if (holder) openBeat(JSON.parse(holder.dataset.beat)); }
   });
 
-  // docked mini player (no audio yet: shows the playing state and progress only)
+  // docked mini player (plays a beat's preview file when the build found one)
   const dock = $('.dock');
   let playing = null, t0 = 0, raf = 0, paused = false, elapsed = 0;
   const LEN = 30000;
   const markRows = () => $$('[data-play]').forEach(p => { const row = p.closest('.beat, .beat-hero'); if (row) row.classList.toggle('playing', !paused && p.dataset.play === playing); });
   const tick = () => { const p = Math.min(1, (elapsed + performance.now() - t0) / LEN); dock.style.setProperty('--p', p * 100 + '%'); $('.prog', dock).style.setProperty('--p', p * 100 + '%'); if (p < 1 && !paused) raf = requestAnimationFrame(tick); };
-  const play = (t, sub) => {
+  // real previews: a play button with data-audio plays that file; without it the dock just shows progress
+  const audio = new Audio(); audio.preload = 'none';
+  let src = '';
+  audio.addEventListener('timeupdate', () => { if (!audio.duration) return; const p = audio.currentTime / audio.duration; dock.style.setProperty('--p', p * 100 + '%'); $('.prog', dock).style.setProperty('--p', p * 100 + '%'); });
+  audio.addEventListener('ended', () => pause());
+  const play = (t, sub, file) => {
     if (!dock) return;
     if (playing === t && !paused) { pause(); return; }
-    if (playing !== t) elapsed = 0;
+    if (playing !== t) { elapsed = 0; src = file || ''; if (src) { audio.src = src; } else { audio.removeAttribute('src'); } }
     playing = t; paused = false; t0 = performance.now();
+    if (src) { audio.play().catch(() => {}); }
     $('[data-dock-t]', dock).textContent = t; $('[data-dock-s]', dock).textContent = sub || '';
     dock.classList.add('on'); dock.classList.remove('paused'); document.body.classList.add('has-dock');
-    cancelAnimationFrame(raf); if (!reduce) tick(); markRows();
+    cancelAnimationFrame(raf); if (!reduce && !src) tick(); markRows();
   };
-  const pause = () => { paused = true; elapsed += performance.now() - t0; dock.classList.add('paused'); cancelAnimationFrame(raf); markRows(); };
-  document.addEventListener('click', e => { const p = e.target.closest('[data-play]'); if (p && !p.disabled) play(p.dataset.play, p.dataset.sub); });
+  const pause = () => { paused = true; if (src) audio.pause(); elapsed += performance.now() - t0; dock.classList.add('paused'); cancelAnimationFrame(raf); markRows(); };
+  document.addEventListener('click', e => { const p = e.target.closest('[data-play]'); if (p && !p.disabled) play(p.dataset.play, p.dataset.sub, p.dataset.audio); });
   $('[data-dock-toggle]', dock)?.addEventListener('click', () => paused ? play(playing, $('[data-dock-s]', dock).textContent) : pause());
   $('[data-dock-close]', dock)?.addEventListener('click', () => { pause(); playing = null; dock.classList.remove('on'); document.body.classList.remove('has-dock'); markRows(); });
 

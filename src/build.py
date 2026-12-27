@@ -17,7 +17,7 @@ ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
 import content as C  # noqa: E402
 
-PALETTE = sys.argv[1] if len(sys.argv) > 1 else "chrome"
+PALETTE = next((a for a in sys.argv[1:] if not a.startswith("--")), "chrome")
 LOGO_DIR = ROOT.parent / "4700-enterprises-logo" / "approved"
 TOKENS = ((SRC / "tokens.css") if (SRC / "tokens.css").exists() else (LOGO_DIR / "tokens.css")).read_text()
 CSS = (SRC / "palettes.css").read_text() + "\n" + (SRC / "site.css").read_text()
@@ -57,12 +57,59 @@ class Mode:
         if self.preview:
             import base64
             if name not in PHOTO_CACHE:
-                PHOTO_CACHE[name] = "data:image/jpeg;base64," + base64.b64encode((SRC / "photos" / (name + ".jpg")).read_bytes()).decode()
+                raw = (SRC / "photos" / (name + ".jpg")).read_bytes()
+                if name.startswith("cover-"):
+                    # the one-file preview carries small covers; dist keeps the full ones
+                    import io
+                    from PIL import Image
+                    buf = io.BytesIO()
+                    Image.open(io.BytesIO(raw)).convert("RGB").resize((220, 220), Image.LANCZOS).save(buf, "JPEG", quality=72)
+                    raw = buf.getvalue()
+                PHOTO_CACHE[name] = "data:image/jpeg;base64," + base64.b64encode(raw).decode()
             return PHOTO_CACHE[name]
         return "assets/photos/" + name + ".jpg"
 
+    def audio_attr(self, code):
+        a = BEAT_AUDIO.get(code)
+        return f' data-audio="assets/beats/{a.name}"' if a and not self.preview else ""
+
     def logo(self, cls="logo", kind="mark"):
         return f'<span class="{cls} lg-{kind}" role="img" aria-label="4700 Enterprises"></span>'
+
+
+# Beat catalog: beats/beats.csv (one row per beat) plus beats/previews/<code>.mp3.
+# Until a live row exists, the store shows the sample rows from content.py.
+BEAT_DIR = ROOT / "beats"
+BEAT_AUDIO = {}
+
+
+def load_beats():
+    import csv
+    f = BEAT_DIR / "beats.csv"
+    rows = []
+    if f.exists():
+        for r in csv.DictReader(f.open(newline="", encoding="utf-8")):
+            if (r.get("status") or "").strip().lower() != "live":
+                continue
+            code = r["code"].strip()
+            try:
+                bpm = int(float(r["bpm"]))
+            except (TypeError, ValueError):
+                bpm = 0
+            rows.append(((code, r["title"].strip(), r["producer"].strip(), bpm, r["key"].strip(), r["genre"].strip(), (r.get("length") or "").strip()),
+                         (r.get("featured") or "").strip().lower() in ("yes", "y", "true", "1")))
+            for ext in (".mp3", ".m4a", ".wav"):
+                a = BEAT_DIR / "previews" / (code + ext)
+                if a.exists():
+                    BEAT_AUDIO[code] = a
+                    break
+    if not rows:
+        return list(C.SAMPLE_BEATS), C.SAMPLE_BEATS[1], True
+    feat = next((b for b, ft in rows if ft), rows[0][0])
+    return [b for b, ft in rows], feat, False
+
+
+BEATS, FEATURED_BEAT, BEATS_ARE_SAMPLES = load_beats()
 
 
 def btn(label, href, alt=False, sm=False):
@@ -143,7 +190,10 @@ def cover(m, r):
 def rel_card(m, r, extra_cls=""):
     text = " ".join([r["t"], r["c"], str(r["y"]), r["k"]]).lower()
     kind = "album" if r["k"].startswith("Album") else "ep" if r["k"].startswith("EP") else "single" if r["k"] == "Single" else "other"
-    links = '<span class="links"><a aria-disabled="true">Spotify</a><a aria-disabled="true">Apple Music</a>' + ('<a aria-disabled="true">Watch</a>' if r["v"] else "") + "</span>"
+    sp = C.SPOTIFY_ALBUM.get(r["t"])
+    am = C.APPLE_ARTIST.get(r["a"][0])
+    lk = lambda n, u: f'<a href="{e(u)}" target="_blank" rel="noopener">{n}</a>' if u else f'<a aria-disabled="true">{n}</a>'
+    links = '<span class="links">' + lk("Spotify", sp) + lk("Apple Music", am) + (lk("Watch", "") if r["v"] else "") + "</span>"
     return f'''<article class="rel {extra_cls}" tabindex="0" data-item data-tags="{" ".join(r["a"])}" data-kind="{kind}" data-year="{r["y"]}" data-text="{e(text)}"><div class="cover">{cover(m, r)}</div><h3>{e(r["t"])}</h3><p class="meta">{e(r["c"])} · {r["y"]} · {e(r["k"])}</p>{links}</article>'''
 
 
@@ -198,7 +248,7 @@ def page_home(m):
     acc = "".join(f'''<details class="rv"><summary><span><small>0{i + 1}</small>{e(n)}</span></summary><div class="inner"><div><p>{e(d)}</p><div class="tags">{"".join(f"<span>{e(t)}</span>" for t in C.SERVICE_TAGS[n])}</div></div>{btn("Start a project", m.link("services", "start"), alt=True, sm=True)}</div></details>''' for i, (n, d) in enumerate(C.SERVICES))
     cards = "".join(f'''<article class="card spot rv" style="--d:{i}"><span class="ix">0{i + 1} / 04</span><p class="k">{e(t)}</p><p class="mute">{e(d)}</p>{btn(b, m.link(*l), alt=True, sm=True)}</article>''' for i, (t, d, b, l) in enumerate(C.WHAT_WE_DO))
     plist = "".join(f'<div><span>{e(n)}<small>{e(d.split(".")[0])}</small></span><b>{e(p)}</b></div>' for n, p, d, x in C.LICENSES)
-    code, t, pr, bpm, k, g, ln = C.SAMPLE_BEATS[0]
+    code, t, pr, bpm, k, g, ln = FEATURED_BEAT
     a1, a2 = C.ARTIST_PHOTOS["biig-geech"][0], C.ARTIST_PHOTOS["baloww"][0]
     return f'''
 <section class="hero grain">
@@ -288,7 +338,7 @@ def page_home(m):
   <div class="wrap">
     {sec("05", "Beat store", C.HOME_COPY["beats_t"], "Beats and sample packs from the producers behind ten years of 4700 records. Pick a beat, pick a license, and start writing tonight.")}
     <div class="store-teaser">
-      <div class="rv" data-filterable><div class="beats">{beat_rows(m, C.SAMPLE_BEATS[:4])}</div><p class="small mute" style="margin-top:12px">Sample beats. The real catalog and audio go in once they’re ready.</p></div>
+      <div class="rv" data-filterable><div class="beats">{beat_rows(m, BEATS[:4])}</div>{"<p class=\"small mute\" style=\"margin-top:12px\">Sample beats. The real catalog and audio go in once they’re ready.</p>" if BEATS_ARE_SAMPLES else ""}</div>
       <div class="rv" style="--d:2"><div class="price-list">{plist}</div><p class="deal">Buy any two leases, get a third free.</p><div class="btns">{btn("Visit the beat store", m.link("beats"))}</div></div>
     </div>
   </div>
@@ -353,7 +403,7 @@ def page_roster(m):
   {bio}<div class="btns">{bts}</div>
   <p class="label" style="margin-top:32px"><i></i>Latest from {e(a["name"])}</p><div class="disc-row">{disc}</div></div>
 </article>'''
-    prods = "".join(f'''<article class="card spot producer rv" style="--d:{i % 3}" id="{s}">{person_photo(m, s, n, "sq")}<p class="label">{e(r)}</p><h3 class="h2">{e(n)}</h3><p class="small mute">{e(b)}</p><span class="badge">{count_for(s)} releases on the site</span></article>''' for i, (s, n, r, b) in enumerate(C.PRODUCERS))
+    prods = "".join(f'''<article class="card spot producer rv" style="--d:{i % 3}" id="{s}">{person_photo(m, s, n, "sq")}<p class="label">{e(r)}</p><h3 class="h2">{e(n)}</h3><p class="small mute">{e(b)}</p><span class="badge">{count_for(s)} releases on the site</span>{ext("Spotify", C.SPOTIFY_ARTIST.get(s, ""), alt=True, sm=True)}</article>''' for i, (s, n, r, b) in enumerate(C.PRODUCERS))
     return phead(m, "Roster", "The roster", "Two artists, six producers, one sound. Every 4700 record goes through the same process from the booth to release day, so the music comes out warm, clear and hard hitting every time.") + f'''
 <div class="wrap" style="padding-top:28px"><div class="chips" role="group" aria-label="Show"><button type="button" class="chip" data-rfilter="all" aria-pressed="true">All 8</button><button type="button" class="chip" data-rfilter="artists" aria-pressed="false">Artists 2</button><button type="button" class="chip" data-rfilter="producers" aria-pressed="false">Producers 6</button></div></div>
 <section class="band rgroup" data-group="artists" aria-label="Artists" style="padding-top:24px"><div class="wrap">
@@ -378,7 +428,7 @@ def page_releases(m):
     {photo(m, C.COVERS[bp["t"]], "Baloww Pendergrass cover", tag="Album · 2025")}
     <div><p class="label"><i></i>From the catalog · Baloww</p><h2 class="display chrome" style="font-size:var(--fs-display-l);margin:12px 0 16px">Baloww Pendergrass</h2>
     <p class="lead">The album Baloww Pendergrass came out in 2025, part of the 3 albums and 15 singles Baloww released from 2024 to 2026.</p>
-    <div class="btns">{ext("Listen on Spotify", "")}{ext("Apple Music", "", alt=True)}</div></div>
+    <div class="btns">{ext("Listen on Spotify", C.SPOTIFY_ALBUM["Baloww Pendergrass"])}{ext("Apple Music", "https://music.apple.com/us/album/baloww-pendergrass/1808600774", alt=True)}</div></div>
   </div>
   <div class="tools tools3">
     <label class="vh" for="rel-q">Search releases</label><input type="search" id="rel-q" placeholder="Search by title or artist">
@@ -386,7 +436,7 @@ def page_releases(m):
     <label class="vh" for="rel-y">Year</label><select id="rel-y" data-year><option value="all">All years</option>{"".join(f'<option value="{y}">{y}</option>' for y in sorted({r["y"] for r in C.RELEASES}, reverse=True))}</select>
   </div>
   <div class="chips" role="group" aria-label="Filter by artist">{chips}</div>
-  <p class="count" data-suffix=", newest first. Years from Spotify. Most covers and all streaming links still to add."></p>
+  <p class="count" data-suffix=", newest first. Years, covers and links from Spotify."></p>
   <div class="rel-grid">{cards}</div>
   <p class="empty" hidden>Nothing here yet. New music is on the way.</p>
 </div></section>
@@ -397,7 +447,7 @@ def beat_rows(m, beats):
     out = ""
     for i, (code, t, pr, bpm, k, g, ln) in enumerate(beats):
         data = e(json.dumps({"code": code, "t": t, "pr": pr, "bpm": bpm, "k": k, "g": g, "ln": ln}))
-        out += f'''<div class="beat" data-item data-tags="{g.lower()}" data-kind="all" data-bpm="{bpm}" data-key="{e(k.lower())}" data-text="{e((t + " " + pr + " " + g + " " + k).lower())}" data-beat="{data}"><button class="play" type="button" data-play="{e(t)}" data-sub="{e(code)} · {bpm} BPM" aria-label="Play {e(t)}"></button><div><div class="m">{e(code)}</div><button type="button" class="t linkish" data-open-beat>{e(t)}</button><div class="m">{e(pr)} · {bpm} BPM · {e(k)} · {e(g)}</div></div>{wave(28, i + 3)}<button type="button" class="btn sm" data-open-beat>From $29.99</button></div>'''
+        out += f'''<div class="beat" data-item data-tags="{g.lower()}" data-kind="all" data-bpm="{bpm}" data-key="{e(k.lower())}" data-text="{e((t + " " + pr + " " + g + " " + k).lower())}" data-beat="{data}"><button class="play" type="button" data-play="{e(t)}" data-sub="{e(code)} · {bpm} BPM"{m.audio_attr(code)} aria-label="Play {e(t)}"></button><div><div class="m">{e(code)}</div><button type="button" class="t linkish" data-open-beat>{e(t)}</button><div class="m">{e(pr)} · {bpm} BPM · {e(k)} · {e(g)}</div></div>{wave(28, i + 3)}<button type="button" class="btn sm" data-open-beat>From $29.99</button></div>'''
     return out
 
 
@@ -407,19 +457,19 @@ def page_beats(m):
         b = btn(extra, m.link("contact", "form"), sm=True) if extra else ""
         tag = '<span class="tag">Good for a full release</span>' if i == 1 else ""
         tiers += f'<article class="card tier rv{" pick" if i == 1 else ""}" style="--d:{i}">{tag}<p class="label">L-0{i + 1} · {e(n)}</p><p class="price">{e(p)}</p><p class="mute">{e(d)}</p>{b}</article>'
-    genres = sorted({b[5] for b in C.SAMPLE_BEATS})
-    keys = sorted({b[4] for b in C.SAMPLE_BEATS})
+    genres = sorted({b[5] for b in BEATS})
+    keys = sorted({b[4] for b in BEATS})
     gchips = '<button type="button" class="chip" data-filter="all" aria-pressed="true">All styles</button>' + "".join(f'<button type="button" class="chip" data-filter="{g.lower()}" aria-pressed="false">{e(g)}</button>' for g in genres)
     kopts = '<option value="all">Any key</option>' + "".join(f'<option value="{e(k.lower())}">{e(k)}</option>' for k in keys)
     packs = "".join(f'<article class="card spot pack rv" style="--d:{i % 3}">{ph("Pack art to add", n)}<p class="label">P-0{i + 1}</p><h3 class="h3">{e(n)}</h3><p class="small mute">{e(d)}</p><div class="row2"><b>$24.99</b><button type="button" class="btn sm alt" data-pack="{e(n)}">Add to cart</button></div></article>' for i, (n, d) in enumerate(C.PACKS))
     faq = "".join(f"<details class='rv'><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in C.FAQ)
-    code, t, pr, bpm, k, g, ln = C.SAMPLE_BEATS[1]
+    code, t, pr, bpm, k, g, ln = FEATURED_BEAT
     return phead(m, "Beat store", "The 4700 beat store", "Beats and sample packs from the producers behind ten years of 4700 records. Pick a beat, pick a license, and start writing tonight.") + f'''
 <section class="band" aria-labelledby="ft-h"><div class="wrap">
   <div class="beat-hero rv" data-beat="{e(json.dumps({"code": code, "t": t, "pr": pr, "bpm": bpm, "k": k, "g": g, "ln": ln}))}">
-    <div class="bh-top"><p class="label"><i></i>{e(code)} · {e(g)} · Featured</p><span class="label">Sample beat</span></div>
+    <div class="bh-top"><p class="label"><i></i>{e(code)} · {e(g)} · Featured</p><span class="label">{"Sample beat" if BEATS_ARE_SAMPLES else "New"}</span></div>
     <h2 class="t" id="ft-h">{e(t)}</h2>
-    <div class="bar"><button class="play" type="button" data-play="{e(t)}" data-sub="{e(code)} · {bpm} BPM" aria-label="Play {e(t)}"></button>{wave(64, 11)}</div>
+    <div class="bar"><button class="play" type="button" data-play="{e(t)}" data-sub="{e(code)} · {bpm} BPM"{m.audio_attr(code)} aria-label="Play {e(t)}"></button>{wave(64, 11)}</div>
     <dl><div><dt>BPM</dt><dd>{bpm}</dd></div><div><dt>Key</dt><dd>{e(k)}</dd></div><div><dt>Style</dt><dd>{e(g)}</dd></div><div><dt>Producer</dt><dd>{e(pr)}</dd></div><div><dt>Length</dt><dd>{e(ln)}</dd></div></dl>
     <div class="btns" style="margin:0"><button type="button" class="btn" data-open-beat>Choose a license</button></div>
   </div>
@@ -433,7 +483,7 @@ def page_beats(m):
   </div>
   <div class="chips" role="group" aria-label="Filter by style">{gchips}</div>
   <p class="count" data-suffix=". Sample rows: the real beats, audio and Stripe checkout go in once the catalog and Stripe are ready."></p>
-  <div class="beats">{beat_rows(m, C.SAMPLE_BEATS)}</div>
+  <div class="beats">{beat_rows(m, BEATS)}</div>
   <p class="empty" hidden>No beats match that yet.</p>
 </div></section>
 <section class="band" id="terms" aria-labelledby="lic-h"><div class="wrap">
@@ -816,6 +866,10 @@ def build_site(out):
     for dst in press:
         shutil.copy(SRC / "assets" / "press-src" / dst, out / "assets" / "press" / dst)
     shutil.copytree(SRC / "photos", out / "assets" / "photos")
+    if BEAT_AUDIO:
+        (out / "assets" / "beats").mkdir(parents=True, exist_ok=True)
+        for a in BEAT_AUDIO.values():
+            shutil.copy(a, out / "assets" / "beats" / a.name)
     shutil.copytree(SRC / "assets" / "logo", out / "assets" / "logo")
     facts_txt = "4700 Enterprises press kit\n\nShort description\n" + C.PRESS_SHORT + "\n\nLong description\n" + C.PRESS_LONG + "\n\nFact sheet\n" + "\n".join(f"{k}: {v}" for k, v in C.FACTS) + "\n\nFounders\n" + "\n".join(f"{n}, {r}: {b}" for n, r, b in C.FOUNDERS) + "\n"
     with zipfile.ZipFile(out / "assets" / "press" / "4700-enterprises-press-kit.zip", "w", zipfile.ZIP_DEFLATED) as z:
@@ -884,7 +938,7 @@ def build_preview(out):
 {CSS}</style>
 </head>
 <body>
-<div class="pbar">Site preview, Dec 27, 2026. Photos, covers, streaming links, beats, forms and checkout are still placeholders.</div>
+<div class="pbar">Site preview, Dec 27, 2026. Artist photos, beats, forms and checkout are still placeholders.</div>
 {header(m, "home")}
 <main id="main">
 {sections}</main>
@@ -902,5 +956,9 @@ def build_preview(out):
 
 if __name__ == "__main__":
     build_site(ROOT / "dist")
-    build_preview(ROOT / "preview")
-    print("built", ROOT / "dist", ROOT / "preview" / "index.html")
+    if "--site-only" in sys.argv:
+        # hosts like Vercel only need dist/, and may not have Pillow for the one-file preview
+        print("built", ROOT / "dist")
+    else:
+        build_preview(ROOT / "preview")
+        print("built", ROOT / "dist", ROOT / "preview" / "index.html")
