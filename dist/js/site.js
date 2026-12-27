@@ -357,7 +357,7 @@
     if (r.dataset.route === 'Projects' && location.hash.startsWith('#')) { /* projects still use this form, or the Services intake */ }
     $('#form')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }));
-  $$('[data-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }));
+  $$('a[data-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }));
 }
 
 // Round 3: text and image reveals, parallax, magnetic buttons, tilt (desktop), roster filter
