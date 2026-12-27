@@ -1630,3 +1630,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
   .btns { flex-direction: column; align-items: stretch; margin-inline: 0; }
   .btns .btn { justify-content: center; margin-inline: 6px; }
 }
+.top .top-soc { display: none; }
+@media (min-width: 1500px) { .top .top-soc { display: flex; } }
+[data-mode="light"] .stk .btn:not(.alt) { background: var(--sig-chrome-button); color: #050506; }
+[data-mode="light"] .stk .btn.alt { color: #fff; border-color: #fff; }
+.foot ul { gap: 2px; }
+.foot li > a, .foot li > span { display: inline-flex; align-items: center; min-height: 34px; padding: 0; }
