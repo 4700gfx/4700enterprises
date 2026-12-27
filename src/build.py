@@ -57,7 +57,7 @@ class Mode:
         if self.preview:
             import base64
             if name not in PHOTO_CACHE:
-                raw = (SRC / "photos" / (name + ".jpg")).read_bytes()
+                raw = (SRC / "photos" / C.PHOTO_FILES.get(name, name + ".jpg")).read_bytes()
                 if name.startswith("cover-"):
                     # the one-file preview carries small covers; dist keeps the full ones
                     import io
@@ -67,11 +67,11 @@ class Mode:
                     raw = buf.getvalue()
                 PHOTO_CACHE[name] = "data:image/jpeg;base64," + base64.b64encode(raw).decode()
             return PHOTO_CACHE[name]
-        return "assets/photos/" + name + ".jpg"
+        return "assets/photos/" + C.PHOTO_FILES.get(name, name + ".jpg")
 
     def audio_attr(self, code):
         a = BEAT_AUDIO.get(code)
-        return f' data-audio="assets/beats/{a.name}"' if a and not self.preview else ""
+        return f' data-audio="assets/beats/{code}{a.suffix.lower()}"' if a and not self.preview else ""
 
     def logo(self, cls="logo", kind="mark"):
         return f'<span class="{cls} lg-{kind}" role="img" aria-label="4700 Enterprises"></span>'
@@ -103,6 +103,14 @@ def load_beats():
                 if a.exists():
                     BEAT_AUDIO[code] = a
                     break
+    # beats added in the CMS (content/beats/, read by src/cms_content.py)
+    have = {b[0] for b, ft in rows}
+    for b, ft, audio in getattr(C, "CMS_BEATS", []):
+        if b[0] in have:
+            continue
+        rows.append((b, ft))
+        if audio:
+            BEAT_AUDIO[b[0]] = audio
     if not rows:
         return list(C.SAMPLE_BEATS), C.SAMPLE_BEATS[1], True
     feat = next((b for b, ft in rows if ft), rows[0][0])
@@ -1016,8 +1024,8 @@ def build_site(out):
     shutil.copytree(SRC / "photos", out / "assets" / "photos")
     if BEAT_AUDIO:
         (out / "assets" / "beats").mkdir(parents=True, exist_ok=True)
-        for a in BEAT_AUDIO.values():
-            shutil.copy(a, out / "assets" / "beats" / a.name)
+        for code, a in BEAT_AUDIO.items():
+            shutil.copy(a, out / "assets" / "beats" / (code + a.suffix.lower()))
     shutil.copytree(SRC / "assets" / "logo", out / "assets" / "logo")
     facts_txt = "4700 Enterprises press kit\n\nShort description\n" + C.PRESS_SHORT + "\n\nLong description\n" + C.PRESS_LONG + "\n\nFact sheet\n" + "\n".join(f"{k}: {v}" for k, v in C.FACTS) + "\n\nFounders\n" + "\n".join(f"{n}, {r}: {b}" for n, r, b in C.FOUNDERS) + "\n"
     with zipfile.ZipFile(out / "assets" / "press" / "4700-enterprises-press-kit.zip", "w", zipfile.ZIP_DEFLATED) as z:
