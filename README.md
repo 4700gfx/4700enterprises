@@ -18,7 +18,7 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - Covers: all 75 release covers are Spotify's artwork, captured from each artist's Spotify discography page on Dec 27 (src/photos/cover-*.jpg, 420px). Swap in the original artwork files for full quality.
 - Links: every release links to its Spotify page, and every artist and producer to their Spotify artist page (content.py SPOTIFY_ALBUM, SPOTIFY_ARTIST, read Dec 27). Apple Music artist pages found for Baloww, Biig Geech and Suppa only; release cards link to the artist page, not the release. Still missing: Apple Music for Blackmon Don and the other producers, Cordial's video, label Spotify, Linktree; TikTok handle not confirmed.
 - Beat catalog: the 6 beat rows are samples until beats/beats.csv has live rows (see Adding beats).
-- Forms send nothing until a form endpoint is set (SITE_CONFIG.formEndpoint in each page).
+- Forms open the visitor's email app with their message to publishingfor4700@gmail.com. Set SITE_CONFIG.formEndpoint in build.py (for example Formspree) to send them straight to the inbox instead.
 - Checkout: cart works (beats, packs, merch), Stripe Checkout not connected (SITE_CONFIG.checkout).
 - Merch: the 3 products from the label's Printful account (read Dec 25, 2026): 4700 Enterprises Hoodie (Cotton Heritage M2580, Black/Maroon/Navy Blazer/Team Royal, $47.95 S-XL, $49.95 2XL, $51.95 3XL), 4700 Enterprises Crew Shirt (Cotton Heritage MC1086, Black/Carbon Grey/Charcoal Heather/White, $27.50 S-XL, $30 2XL, $32.50 3XL), 4700 Long Sleeve Shirt (Next Level 3601, Black, $25 S-XL, $27.50 2XL). Photos: Printful's black mockups for the crew and long sleeve (low-res, from the dashboard); every other color and the hoodie use drawn mockups (the hoodie has no mockup in Printful). Checkout and Printful order sync not connected. Merch copy is new and not yet approved.
 - White version: switch in the header and phone menu (data-mode on html, saved per browser).
@@ -44,7 +44,7 @@ Built Dec 25, 2026 from the approved copy doc (rev 176), the approved logo and d
 - TikTok stays out of the icons until the handle is confirmed.
 
 ## Still needed from Shekelton
-1. The site's web address (domain), a support phone number and the address to show publicly (Policies page and Stripe).
+1. The domain, to confirm the spelling (he typed 4700enteprises.net on Dec 27). Phone (786) 475-3139 and address 7750 Okeechobee Blvd, West Palm Beach, FL 33411 are now on the Contact and Policies pages.
 2. Done Dec 27: Printful produces most items in 2 to 5 business days and covers misprinted, damaged or defective items reported within 30 days of delivery; Stripe takes Visa, Mastercard, American Express and Discover (plus Diners, JCB and UnionPay) on US accounts. Policies page updated.
 3. The beats: preview files named Title - Producer - BPM - Key - Genre (see Adding beats), plus the files buyers download.
 4. Original full-size photos and cover art files, and Miik's photo.

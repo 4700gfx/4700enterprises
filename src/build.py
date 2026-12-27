@@ -1,3 +1,4 @@
+import re
 """Build the 4700 Enterprises site.
 
   python3 src/build.py            (palette defaults to chrome)
@@ -229,7 +230,7 @@ def signup(m, line, sid):
         <input type="email" id="su-email-{sid}" name="email" placeholder="Email address" autocomplete="email" required>
         <button class="btn" type="submit">Sign up</button>
       </form>
-      <p class="done" role="status">You’re on the list. Welcome to the 4700 family.<small>Preview: not sent anywhere yet.</small></p>
+      <p class="done" role="status">You’re on the list. Welcome to the 4700 family.<small></small></p>
     </div>
   </div>
 </section>'''
@@ -732,7 +733,7 @@ def page_services(m):
       <label class="field"><span>Anything else we should know</span><textarea id="pj-notes" name="notes"></textarea></label>
       <div><button class="btn" type="submit"><span class="roll" data-t="Send project details">Send project details</span></button></div>
     </form>
-    <p class="done" role="status">Thanks, we have your project. Someone from 4700 will reply within 1 to 3 business days.<small>Preview: not sent anywhere yet.</small></p>
+    <p class="done" role="status">Thanks, we have your project. Someone from 4700 will reply within 1 to 3 business days.<small></small></p>
   </div>
 </div></section>'''
 
@@ -789,6 +790,7 @@ def page_contact(m):
 <section class="band light" id="form" aria-labelledby="cf-h"><div class="wrap form-wrap">
   <div class="rv"><p class="label"><i></i>02 · Message</p><h2 class="h1" id="cf-h" style="margin-top:12px">Send a message</h2>
     <p style="margin-top:20px">Based in South Florida. Working with artists everywhere.</p>
+    <p class="label" style="margin-top:28px">Call or visit</p><p><a class="mail" href="tel:+1{re.sub(r"\D", "", C.POLICY_FILL["phone"])}">{e(C.POLICY_FILL["phone"])}</a><br>4700 Enterprises LLC<br>{e(C.POLICY_FILL["address"])}</p>
     <p class="label" style="margin-top:28px">Follow 4700</p><p>We’re @4700enterprises on Instagram, TikTok, YouTube and everywhere else.</p><div class="socials">{socials_row()}</div></div>
   <div class="rv" style="--d:2">
     <form class="form" data-form="contact" novalidate>
@@ -798,7 +800,7 @@ def page_contact(m):
       <label class="field"><span>Message</span><textarea id="ct-msg" name="message" required></textarea></label>
       <div><button class="btn" type="submit"><span class="roll" data-t="Send message">Send message</span></button></div>
     </form>
-    <p class="done" role="status">Thanks, your message is in. We will reply soon.<small>Preview: not sent anywhere yet.</small></p>
+    <p class="done" role="status">Thanks, your message is in. We will reply soon.<small></small></p>
   </div>
 </div></section>'''
 
@@ -981,7 +983,7 @@ def footer(m):
     <div><p class="label"><i></i>4700 Enterprises</p><p class="lead">Independent music from South Florida since 2017. @4700enterprises everywhere.</p>{soc_icons("soc big-soc")}</div>
     <div><h2>Explore</h2><ul>{explore}</ul></div>
     <div><h2>Follow</h2><ul>{follow}</ul></div>
-    <div><h2>Contact</h2><p class="mail">{e(C.EMAIL)}</p><p>Based in South Florida.<br>Working with artists everywhere.</p></div>
+    <div><h2>Contact</h2><p class="mail">{e(C.EMAIL)}</p><p><a href="tel:+1{re.sub(r"\D", "", C.POLICY_FILL["phone"])}">{e(C.POLICY_FILL["phone"])}</a></p><p>Based in South Florida.<br>Working with artists everywhere.</p></div>
   </div>
   <div class="big rv">{m.logo(kind="lockup")}</div>
   <div class="base"><span>© 2027 4700 Enterprises LLC · South Florida</span><span><a href="{m.link("beats", "terms")}">License terms</a> · <a href="{m.link("policies")}">Policies</a> · <a href="{m.link("policies", "privacy")}">Privacy</a></span><a href="#main" data-top>Back to top ↑</a></div>

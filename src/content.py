@@ -412,7 +412,7 @@ QUICK = [("releases", "Listen"), ("beats", "Beats"), ("merch", "Merch"), ("conta
 
 # Policies page. Refund and return terms approved by Shekelton Dec 27, 2026 ("These work"),
 # from the Stripe website review draft. [FILL IN] items are his to give.
-POLICY_FILL = {"phone": "[Support phone to add]", "address": "[Public address to add]", "ship_days": "2 to 5", "cards": "Visa, Mastercard, American Express and Discover"}
+POLICY_FILL = {"phone": "(786) 475-3139", "address": "7750 Okeechobee Blvd, West Palm Beach, FL 33411", "ship_days": "2 to 5", "cards": "Visa, Mastercard, American Express and Discover"}
 POLICIES = [
     ("delivery", "Delivery", [
         "Beats and sample packs are digital. Your download link shows right after checkout and is emailed to the address you used. If it doesn’t arrive within 1 hour, email {email} with your order number and we’ll resend it.",

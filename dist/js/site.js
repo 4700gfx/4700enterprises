@@ -186,7 +186,17 @@
         try { const r = await fetch(cfg.formEndpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) }); sent = r.ok; } catch (err) { sent = false; }
         if (!sent) { if (done) { done.textContent = 'Something went wrong. Please email ' + (cfg.email || 'us') + '.'; done.classList.add('show'); } return; }
       }
-      if (done) { done.classList.add('show'); const note = $('small', done); if (note) note.hidden = sent; }
+      if (!cfg.formEndpoint && cfg.email) {
+        /* no form service yet: open the visitor's email app with the message to the label inbox */
+        const kind = f.dataset.form, fd = new FormData(f), lines = [];
+        fd.forEach((v, k) => { if (String(v).trim()) lines.push(k.charAt(0).toUpperCase() + k.slice(1) + ': ' + v); });
+        const subj = kind === 'signup' ? 'Add me to the 4700 list' : kind === 'contact' ? 'Website message: ' + (fd.get('reason') || 'Contact') : 'New project from the website';
+        location.href = 'mailto:' + cfg.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(lines.join('\n'));
+        if (done) { done.textContent = 'Your email app should open with this message to ' + cfg.email + '. Press send there and it reaches us.'; done.classList.add('show'); }
+        f.classList.add('ok');
+        return;
+      }
+      if (done) { done.classList.add('show'); const note = $('small', done); if (note) note.hidden = true; }
       f.classList.add('ok');
       f.reset();
     });
