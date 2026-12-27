@@ -1,0 +1,14 @@
+{
+  "title": "Geechie’s Laboratory",
+  "artists": [
+    "biig-geech",
+    "suppa"
+  ],
+  "credit": "Biig Geech with Suppa",
+  "year": 2025,
+  "kind": "Album",
+  "video": false,
+  "cover": "/src/photos/cover-geechies-laboratory.jpg",
+  "spotify": "https://open.spotify.com/album/09W52Hb4cyDEtD2aZKVjBZ",
+  "order": 20
+}

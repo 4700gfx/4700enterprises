@@ -1,0 +1,13 @@
+{
+  "title": "Cordial",
+  "artists": [
+    "baloww"
+  ],
+  "credit": "Baloww",
+  "year": 2025,
+  "kind": "Single",
+  "video": true,
+  "cover": "/src/photos/cover-cordial.jpg",
+  "spotify": "https://open.spotify.com/album/0zUxqMJElKmxtRtSj9DDl5",
+  "order": 33
+}

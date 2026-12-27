@@ -1,0 +1,13 @@
+{
+  "title": "Let The Beat Sang",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2025,
+  "kind": "Album",
+  "video": false,
+  "cover": "/src/photos/cover-let-the-beat-sang.jpg",
+  "spotify": "https://open.spotify.com/album/3toW0VVw3wtGF7cCyYCstQ",
+  "order": 23
+}

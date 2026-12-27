@@ -1,0 +1,13 @@
+{
+  "title": "Soft Life",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-soft-life.jpg",
+  "spotify": "https://open.spotify.com/album/00XKdYH0xLIPc2Z5jt7970",
+  "order": 15
+}

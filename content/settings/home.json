@@ -1,0 +1,174 @@
+{
+  "hero_title": [
+    "Made in",
+    "South Florida.",
+    "Played",
+    "everywhere."
+  ],
+  "hero_rotate_lead": "We make",
+  "hero_lead": "Two producers from Miami started 4700 in 2017. Seventy five releases later, the doors are open: music, beats, merch and a team for independent artists.",
+  "rotate": [
+    "records",
+    "beats",
+    "campaigns",
+    "artists",
+    "tools"
+  ],
+  "what_we_do": [
+    {
+      "title": "Music",
+      "text": "The label, and a home base for artists beyond it. Records from Biig Geech and Baloww, plus productions, features and projects with independent artists from outside the roster.",
+      "button": "See the roster",
+      "page": "roster",
+      "anchor": ""
+    },
+    {
+      "title": "Sounds",
+      "text": "Beats and sample packs from the 4700 producers, with clear licenses you can buy in minutes.",
+      "button": "Visit the beat store",
+      "page": "beats",
+      "anchor": ""
+    },
+    {
+      "title": "Services",
+      "text": "Studio engineering, marketing, creative brokering, project management and artist management for artists and brands.",
+      "button": "Start a project",
+      "page": "services",
+      "anchor": "start"
+    },
+    {
+      "title": "Tools",
+      "text": "AI tools built for independent artists to plan, release and promote their music. Coming soon.",
+      "button": "Get on the list",
+      "page": "services",
+      "anchor": "tools"
+    }
+  ],
+  "lanes": [
+    {
+      "key": "fan",
+      "tab": "I’m a fan",
+      "heading": "Press play on ten years of 4700.",
+      "text": "New albums, deep cuts from the catalog and merch printed when you order it. Start with Earth Tones and work backwards.",
+      "buttons": [
+        {
+          "label": "Hear the music",
+          "page": "releases",
+          "anchor": ""
+        },
+        {
+          "label": "Shop merch",
+          "page": "merch",
+          "anchor": ""
+        }
+      ]
+    },
+    {
+      "key": "artist",
+      "tab": "I’m an artist",
+      "heading": "Your next record starts here.",
+      "text": "Lease a beat tonight, book a mix, or bring us the whole project. Our producers and engineers have been doing this independently since 2017.",
+      "buttons": [
+        {
+          "label": "Shop beats",
+          "page": "beats",
+          "anchor": ""
+        },
+        {
+          "label": "Start a project",
+          "page": "services",
+          "anchor": "start"
+        }
+      ]
+    },
+    {
+      "key": "brand",
+      "tab": "I’m a brand",
+      "heading": "Sound and culture, from the inside.",
+      "text": "Campaigns, creative direction and music for brands that want to reach people the real way. Tell us what you’re building.",
+      "buttons": [
+        {
+          "label": "See services",
+          "page": "services",
+          "anchor": ""
+        },
+        {
+          "label": "Talk to us",
+          "page": "contact",
+          "anchor": ""
+        }
+      ]
+    },
+    {
+      "key": "press",
+      "tab": "I’m press",
+      "heading": "The story, ready to run.",
+      "text": "Bios, the fact sheet, logos and press photos in one place, plus a direct line for interviews.",
+      "buttons": [
+        {
+          "label": "Open the press kit",
+          "page": "press",
+          "anchor": ""
+        },
+        {
+          "label": "Email us",
+          "page": "contact",
+          "anchor": ""
+        }
+      ]
+    }
+  ],
+  "why": [
+    {
+      "title": "Independent since day one",
+      "text": "No major label and no middleman. Every call is made by us and our artists."
+    },
+    {
+      "title": "Producers first",
+      "text": "4700 was started by two producers, so the sound always comes first."
+    },
+    {
+      "title": "Built for the long run",
+      "text": "Ten years in, we’re building the services and tools we wished we had at the start."
+    }
+  ],
+  "wwd_title": "Four ways in. One sound.",
+  "wwd_lead": "Everything we do starts in the studio and ends with your music in people’s ears.",
+  "roster_line": "The voices and the hands behind the 4700 sound.",
+  "beats_title": "Your next single starts here",
+  "services_title": "Your record deserves a team",
+  "timeline_title": "Ten years, no shortcuts",
+  "merch_lead": "The 4700 Enterprises hoodie, crew shirt and long sleeve. Printed when you order, shipped to your door.",
+  "timeline": [
+    {
+      "year": "2017",
+      "title": "Founded",
+      "text": "Blackmon Don and Suppa start 4700 Enterprises."
+    },
+    {
+      "year": "2020",
+      "title": "First signings",
+      "text": "Flaco Royale, Timothy Branch and CJ Ali sign. Miik joins in 2021."
+    },
+    {
+      "year": "2021",
+      "title": "First releases",
+      "text": "Flacodopolis Vol. 1, You Say You Understand, then Punto Azul and Ups and Downs."
+    },
+    {
+      "year": "2023",
+      "title": "Artists join",
+      "text": "Baloww and Biig Geech sign as the first recording artists."
+    },
+    {
+      "year": "2024",
+      "title": "The run",
+      "text": "5 albums and 24 singles in three years."
+    },
+    {
+      "year": "2027",
+      "title": "Media company",
+      "text": "Beat store, creative services and AI tools."
+    }
+  ]
+}

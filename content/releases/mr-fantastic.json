@@ -1,0 +1,13 @@
+{
+  "title": "Mr. Fantastic",
+  "artists": [
+    "baloww"
+  ],
+  "credit": "Baloww",
+  "year": 2025,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-mr-fantastic.jpg",
+  "spotify": "https://open.spotify.com/album/7q5sDwh4AoKyigs5laDJqA",
+  "order": 32
+}

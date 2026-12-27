@@ -1,0 +1,102 @@
+{
+  "services": [
+    {
+      "name": "Studio Engineering",
+      "text": "Recording, mixing and mastering, held to the same warm, clear, punchy standard as every 4700 release.",
+      "tags": [
+        "Recording",
+        "Mixing",
+        "Mastering"
+      ]
+    },
+    {
+      "name": "Marketing",
+      "text": "Release plans, content and promotion that give your music a real push before and after release day.",
+      "tags": [
+        "Release plans",
+        "Content",
+        "Promotion"
+      ]
+    },
+    {
+      "name": "Creative Brokering",
+      "text": "We match you with vetted creatives from our network for cover art, video, motion graphics and social content.",
+      "tags": [
+        "Cover art",
+        "Video",
+        "Motion graphics",
+        "Social content"
+      ]
+    },
+    {
+      "name": "Project Management",
+      "text": "We run your single, album or campaign from start to finish, keeping every deadline and deliverable on track.",
+      "tags": [
+        "Singles",
+        "Albums",
+        "Campaigns"
+      ]
+    },
+    {
+      "name": "Artist Management",
+      "text": "Hands on guidance for independent artists, from planning releases to finding the right opportunities.",
+      "tags": [
+        "Release planning",
+        "Opportunities"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Tell us about the project",
+      "text": "Fill out the short form below."
+    },
+    {
+      "title": "We match you",
+      "text": "We pick the right engineer, creative or manager for the job and send you a quote."
+    },
+    {
+      "title": "We deliver",
+      "text": "You get updates along the way and files you can use right away."
+    }
+  ],
+  "budgets": [
+    "Under $500",
+    "$500 to $1,500",
+    "$1,500 to $5,000",
+    "$5,000 and up",
+    "Not sure yet"
+  ],
+  "timelines": [
+    "As soon as possible",
+    "Within a month",
+    "1 to 3 months",
+    "Not sure yet"
+  ],
+  "routes": [
+    {
+      "code": "C-01",
+      "title": "Projects and services",
+      "text": "Studio engineering, marketing and more. Fastest way to a quote.",
+      "topic": "Projects"
+    },
+    {
+      "code": "C-02",
+      "title": "Beat store help",
+      "text": "Questions about a purchase or a license.",
+      "topic": "Beat store"
+    },
+    {
+      "code": "C-03",
+      "title": "Press and media",
+      "text": "Interviews, features and the press kit.",
+      "topic": "Press"
+    },
+    {
+      "code": "C-04",
+      "title": "Everything else",
+      "text": "Anything that doesn’t fit the others.",
+      "topic": "Other"
+    }
+  ]
+}

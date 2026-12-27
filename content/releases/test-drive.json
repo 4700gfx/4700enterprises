@@ -1,0 +1,13 @@
+{
+  "title": "Test Drive",
+  "artists": [
+    "baloww"
+  ],
+  "credit": "Baloww",
+  "year": 2024,
+  "kind": "Album",
+  "video": false,
+  "cover": "/src/photos/cover-test-drive.jpg",
+  "spotify": "https://open.spotify.com/album/0HXfPtf5MnsCfK07kUEEyP",
+  "order": 50
+}

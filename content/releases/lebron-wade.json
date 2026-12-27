@@ -1,0 +1,13 @@
+{
+  "title": "Lebron Wade",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2022,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-lebron-wade.jpg",
+  "spotify": "https://open.spotify.com/album/3X2W8Wh9fZCzxWcoLyaaGU",
+  "order": 65
+}

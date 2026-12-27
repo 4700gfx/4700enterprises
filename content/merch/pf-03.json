@@ -1,0 +1,36 @@
+{
+  "title": "4700 Long Sleeve Shirt",
+  "id": "PF-03",
+  "order": 3,
+  "category": "Long sleeves",
+  "sizes": [
+    {
+      "size": "S",
+      "price": 25.0
+    },
+    {
+      "size": "M",
+      "price": 25.0
+    },
+    {
+      "size": "L",
+      "price": 25.0
+    },
+    {
+      "size": "XL",
+      "price": 25.0
+    },
+    {
+      "size": "2XL",
+      "price": 27.5
+    }
+  ],
+  "colors": [
+    "Black"
+  ],
+  "tag": "",
+  "shape": "longsleeve",
+  "photo": "/src/photos/merch-longsleeve-black.jpg",
+  "photo_color": "Black",
+  "blank": "Next Level 3601 cotton long sleeve T-shirt"
+}

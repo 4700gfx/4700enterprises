@@ -1,0 +1,13 @@
+{
+  "name": "Suppa",
+  "slug": "suppa",
+  "type": "producer",
+  "order": 4,
+  "meta": "Producer, manager, cofounder · Miami Gardens, FL",
+  "bio": [
+    "Suppa is a producer, manager and cofounder of 4700 Enterprises from Miami Gardens, Florida. His infectious drum patterns and fresh approach to production have led to some standout records, and he brings the same sharp ear to managing the label’s artists. Recent projects include Let The Beat Sang and Geechie’s Laboratory with Biig Geech in 2025, and Blue Lily Water and Before The SZN in 2026."
+  ],
+  "photo": "/src/photos/f-suppa.jpg",
+  "spotify": "https://open.spotify.com/artist/1dOLjg958Ne70iriSPVOxk",
+  "apple_music": "https://music.apple.com/us/artist/suppa/1603677576"
+}

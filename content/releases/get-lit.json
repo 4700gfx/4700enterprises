@@ -1,0 +1,13 @@
+{
+  "title": "Get Lit",
+  "artists": [
+    "baloww"
+  ],
+  "credit": "Baloww",
+  "year": 2025,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-get-lit.jpg",
+  "spotify": "https://open.spotify.com/album/4j4KlYEObKcGjKA1i354X6",
+  "order": 30
+}

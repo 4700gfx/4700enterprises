@@ -1,0 +1,13 @@
+{
+  "title": "Blue Lily Water",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2026,
+  "kind": "Album",
+  "video": false,
+  "cover": "/src/photos/cover-blue-lily-water.jpg",
+  "spotify": "https://open.spotify.com/album/6vUf3SWFl6QIbfQ1114HCf",
+  "order": 4
+}

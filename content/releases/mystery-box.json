@@ -1,0 +1,13 @@
+{
+  "title": "MYSTERY BOX",
+  "artists": [
+    "cj-ali"
+  ],
+  "credit": "CJ Ali",
+  "year": 2025,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-mystery-box.jpg",
+  "spotify": "https://open.spotify.com/album/3S0hgRlvTB5CH1qzp0m8Tc",
+  "order": 45
+}

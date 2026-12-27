@@ -1,0 +1,13 @@
+{
+  "title": "Table For 1",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-table-for-1.jpg",
+  "spotify": "https://open.spotify.com/album/1mjJYKW4Dt69GKepcPjf7p",
+  "order": 14
+}

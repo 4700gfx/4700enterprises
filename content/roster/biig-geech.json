@@ -1,0 +1,43 @@
+{
+  "name": "Biig Geech",
+  "slug": "biig-geech",
+  "type": "artist",
+  "order": 2,
+  "meta": "Recording artist · South Florida · With 4700 since 2023",
+  "bio": [
+    "Biig Geech is an artist from South Florida with a powerful presence and a style that is all his own. He has been making music for more than 10 years, and he has been with 4700 since 2023. That experience shows in every record he puts out.",
+    "From 2024 to 2026 he released 2 albums and 9 singles, including Geechie’s Laboratory with Suppa in 2025 and Lang in 2026. His latest release, the album Earth Tones, came out this October."
+  ],
+  "stats": [
+    {
+      "value": "2",
+      "label": "albums"
+    },
+    {
+      "value": "9",
+      "label": "singles"
+    },
+    {
+      "value": "2024 to 2026",
+      "label": ""
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Listen to Earth Tones",
+      "url": "https://open.spotify.com/album/620G1YaQ4BFeCanWmtj1Ln"
+    },
+    {
+      "label": "Apple Music",
+      "url": "https://music.apple.com/us/artist/biig-geech/1508702002"
+    },
+    {
+      "label": "Follow @geechietaughtme_",
+      "url": "https://www.instagram.com/geechietaughtme_/"
+    }
+  ],
+  "photo": "/src/photos/artist-biig-geech.jpg",
+  "photo_2": "/src/photos/geech-garden.jpg",
+  "spotify": "https://open.spotify.com/artist/6EUaX4xNfrAQDMEk1bNPyk",
+  "apple_music": "https://music.apple.com/us/artist/biig-geech/1508702002"
+}

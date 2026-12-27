@@ -1,0 +1,13 @@
+{
+  "title": "Lang",
+  "artists": [
+    "biig-geech"
+  ],
+  "credit": "Biig Geech",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-lang.jpg",
+  "spotify": "https://open.spotify.com/album/0ijvkqrthoeLbbEU7oVIMq",
+  "order": 7
+}

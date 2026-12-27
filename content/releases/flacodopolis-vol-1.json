@@ -1,0 +1,13 @@
+{
+  "title": "Flacodopolis Vol. 1",
+  "artists": [
+    "flaco-royale"
+  ],
+  "credit": "Flaco Royale",
+  "year": 2021,
+  "kind": "Album",
+  "video": false,
+  "cover": "/src/photos/cover-flacodopolis-vol-1.jpg",
+  "spotify": "https://open.spotify.com/album/3NdvpTO57heTqfyiXDKxye",
+  "order": 67
+}

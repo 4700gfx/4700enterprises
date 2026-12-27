@@ -1,0 +1,13 @@
+{
+  "title": "Too Good To Stop",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-too-good-to-stop.jpg",
+  "spotify": "https://open.spotify.com/album/1hR1ngvdHBlLA4IgyPmTby",
+  "order": 18
+}

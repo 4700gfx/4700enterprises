@@ -1,0 +1,13 @@
+{
+  "title": "Rock The World",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2025,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-rock-the-world.jpg",
+  "spotify": "https://open.spotify.com/album/4RpEQnAMHd39w1kEJONvic",
+  "order": 41
+}

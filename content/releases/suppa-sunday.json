@@ -1,0 +1,13 @@
+{
+  "title": "Suppa Sunday",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2023,
+  "kind": "Album",
+  "video": false,
+  "cover": "/src/photos/cover-suppa-sunday.jpg",
+  "spotify": "https://open.spotify.com/album/1q0r9bgh7AmOVovP7pDyof",
+  "order": 57
+}

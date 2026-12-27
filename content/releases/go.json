@@ -1,0 +1,13 @@
+{
+  "title": "Go",
+  "artists": [
+    "biig-geech"
+  ],
+  "credit": "Biig Geech",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-go.jpg",
+  "spotify": "https://open.spotify.com/album/37huj3WyIE8t6HrUllrtyT",
+  "order": 8
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Phantom",
+  "artists": [
+    "biig-geech"
+  ],
+  "credit": "Biig Geech",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-phantom.jpg",
+  "spotify": "https://open.spotify.com/album/6ai0pMMjWQaHOnGmi5jEb9",
+  "order": 9
+}

@@ -1,0 +1,13 @@
+{
+  "title": "The Dying",
+  "artists": [
+    "timothy-branch"
+  ],
+  "credit": "Timothy Branch",
+  "year": 2023,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-the-dying.jpg",
+  "spotify": "https://open.spotify.com/album/55jaWOHX1rpJ9cCg2itjqA",
+  "order": 60
+}

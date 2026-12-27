@@ -1,0 +1,14 @@
+{
+  "title": "Pop This Top",
+  "artists": [
+    "suppa",
+    "baloww"
+  ],
+  "credit": "Suppa featuring Baloww",
+  "year": 2025,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-pop-this-top.jpg",
+  "spotify": "https://open.spotify.com/album/2N1C1axZFNaSJj5ROG8Gin",
+  "order": 44
+}

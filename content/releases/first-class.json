@@ -1,0 +1,13 @@
+{
+  "title": "First Class",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2022,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-first-class.jpg",
+  "spotify": "https://open.spotify.com/album/44KJJekFmAK1HCdCMydcCN",
+  "order": 64
+}

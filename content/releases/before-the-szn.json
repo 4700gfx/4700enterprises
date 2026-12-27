@@ -1,0 +1,13 @@
+{
+  "title": "Before The SZN",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2026,
+  "kind": "Album",
+  "video": false,
+  "cover": "/src/photos/cover-before-the-szn.jpg",
+  "spotify": "https://open.spotify.com/album/0jVR9dKwKmx10AAp3HGwpq",
+  "order": 3
+}

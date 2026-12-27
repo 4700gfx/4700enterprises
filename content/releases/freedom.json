@@ -1,0 +1,13 @@
+{
+  "title": "Freedom",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2025,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-freedom.jpg",
+  "spotify": "https://open.spotify.com/album/5eGretGLiFbZ8Sfbl5XYzj",
+  "order": 42
+}

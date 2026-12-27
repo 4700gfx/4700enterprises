@@ -1,0 +1,13 @@
+{
+  "title": "Medusa",
+  "artists": [
+    "biig-geech"
+  ],
+  "credit": "Biig Geech",
+  "year": 2021,
+  "kind": "Release",
+  "video": false,
+  "cover": "/src/photos/cover-medusa.jpg",
+  "spotify": "https://open.spotify.com/album/5xzozVgG17tmBIEs9PXAmW",
+  "order": 71
+}

@@ -1,0 +1,59 @@
+{
+  "policies": [
+    {
+      "key": "delivery",
+      "title": "Delivery",
+      "paragraphs": [
+        "Beats and sample packs are digital. Your download link shows right after checkout and is emailed to the address you used. If it doesn’t arrive within 1 hour, email {email} with your order number and we’ll resend it.",
+        "Merch is printed to order and shipped by our print partner. Most orders ship within {ship_days} business days, and tracking is emailed when it ships. Shipping costs and countries are shown at checkout."
+      ]
+    },
+    {
+      "key": "refunds",
+      "title": "Refunds on digital sales",
+      "paragraphs": [
+        "Because beats and sample packs are delivered instantly, all digital sales are final once the files are downloaded. We will refund or fix your order if you were charged twice for the same item, or if your files never arrived or are damaged and we can’t resend working ones.",
+        "Email {email} within 7 days of purchase with your order number. Approved refunds go back to the original payment method within 5 to 10 business days.",
+        "License upgrades: you only pay the difference. Exclusive rights are final once the contract is signed and the files are delivered."
+      ]
+    },
+    {
+      "key": "returns",
+      "title": "Merch returns",
+      "paragraphs": [
+        "Merch is made to order, so we don’t take returns for size or a change of mind.",
+        "If an item arrives damaged, misprinted or wrong, email {email} with your order number and a photo within 30 days of delivery, and we’ll send a replacement or a refund."
+      ]
+    },
+    {
+      "key": "offer",
+      "title": "The bundle offer",
+      "paragraphs": [
+        "Buy any two leases, get a third free: add three leases and the lowest-priced one is free, for every three in your cart. No code needed. It can’t be combined with other offers and it can end at any time."
+      ]
+    },
+    {
+      "key": "privacy",
+      "title": "Privacy",
+      "paragraphs": [
+        "We collect your name, email and order details to deliver your purchase and answer your questions. Card payments are handled by Stripe, and we never see or store your full card number.",
+        "We don’t sell your information. If you join our email list, you can unsubscribe at any time. Questions go to {email}."
+      ]
+    },
+    {
+      "key": "payments",
+      "title": "Payments and security",
+      "paragraphs": [
+        "All prices are in US dollars (USD). Checkout runs on Stripe over a secure (https) connection. We accept {cards}."
+      ]
+    },
+    {
+      "key": "contact",
+      "title": "Contact",
+      "paragraphs": [
+        "Email {email}. Phone {phone}. We answer within 2 business days.",
+        "4700 Enterprises LLC, {address}. Based in South Florida."
+      ]
+    }
+  ]
+}

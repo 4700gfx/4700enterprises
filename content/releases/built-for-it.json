@@ -1,0 +1,13 @@
+{
+  "title": "Built for It",
+  "artists": [
+    "suppa"
+  ],
+  "credit": "Suppa",
+  "year": 2023,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-built-for-it.jpg",
+  "spotify": "https://open.spotify.com/album/5GNqHxOjr1f1XkcAfngSH7",
+  "order": 59
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Baloww",
+  "slug": "baloww",
+  "type": "artist",
+  "order": 1,
+  "meta": "Recording artist · North Miami, FL · With 4700 since 2023",
+  "bio": [
+    "Baloww is an artist from North Miami, Florida, who has been making music since 2014 and has been part of the 4700 family since 2023. His style is versatile and infectious, and his approach to music has always been genuine and ear bending. Whatever lane a record calls for, it still sounds like Baloww.",
+    "Since joining 4700 he has kept a steady run of new music going. From 2024 to 2026 he released 3 albums and 15 singles, including Run Away in 2024, the album Baloww Pendergrass in 2025 and Cordial, which came with its own video. Earlier this year he released his album Love Under Surveillance, along with the single Taki & Mahi Mahi with Blackmon Don."
+  ],
+  "stats": [
+    {
+      "value": "3",
+      "label": "albums"
+    },
+    {
+      "value": "15",
+      "label": "singles"
+    },
+    {
+      "value": "2024 to 2026",
+      "label": ""
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Listen on Spotify",
+      "url": "https://open.spotify.com/artist/6B9ecK99kgCHjGXuIZYv7j"
+    },
+    {
+      "label": "Apple Music",
+      "url": "https://music.apple.com/us/artist/baloww/1371214744"
+    },
+    {
+      "label": "Watch Cordial",
+      "url": ""
+    },
+    {
+      "label": "Follow @369baloww_ale",
+      "url": "https://www.instagram.com/369baloww_ale/"
+    }
+  ],
+  "photo": "/src/photos/artist-baloww.jpg",
+  "photo_2": "/src/photos/baloww-outside.jpg",
+  "spotify": "https://open.spotify.com/artist/6B9ecK99kgCHjGXuIZYv7j",
+  "apple_music": "https://music.apple.com/us/artist/baloww/1371214744"
+}

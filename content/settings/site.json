@@ -1,0 +1,43 @@
+{
+  "email": "publishingfor4700@gmail.com",
+  "handle": "@4700enterprises",
+  "socials": [
+    {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/4700enterprises/",
+      "live": true
+    },
+    {
+      "name": "TikTok",
+      "url": "https://www.tiktok.com/@4700enterprises",
+      "live": false
+    },
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@4700Enterprises",
+      "live": true
+    },
+    {
+      "name": "Spotify",
+      "url": "",
+      "live": false
+    },
+    {
+      "name": "Apple Music",
+      "url": "",
+      "live": false
+    },
+    {
+      "name": "Linktree",
+      "url": "",
+      "live": false
+    }
+  ],
+  "policy_fill": {
+    "phone": "[Support phone to add]",
+    "address": "[Public address to add]",
+    "ship_days": "2 to 5",
+    "cards": "Visa, Mastercard, American Express and Discover"
+  },
+  "group_photo": "/src/photos/group.jpg"
+}
