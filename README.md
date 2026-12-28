@@ -70,3 +70,11 @@ Prices come from the license tiers, so nothing per beat is needed for those. The
 6. Stripe review: enter the live address, support phone and statement name in Stripe, then submit the website task (steps in the Stripe draft).
 7. Test on a phone and a computer: every page, both versions, cart, forms and a Stripe test purchase.
 8. Go/no-go on Dec 30, then switch the domain over and announce.
+
+## Dec 28 launch QA (branch launch-qa)
+- Footer Follow list shows only confirmed links (Instagram, YouTube); TikTok, Spotify, Apple Music and Linktree reappear once SOCIALS in src/content.py has the link marked True.
+- Footer year follows the visitor's clock, so it reads 2026 at a Dec 30 launch and 2027 after Jan 1.
+- Release pop-up no longer says "Tracklist and full credits to add."
+- Home page has Organization structured data (name, logo, email, founding year, Instagram and YouTube) for search engines.
+- Every page loads Vercel Web Analytics. It starts counting once Web Analytics is turned on in the Vercel project (Analytics tab > Enable); until then the script does nothing.
+- Canonical links, the sitemap and the share image point to https://4700enterprises.net, so connect the domain in Vercel before sharing links.

@@ -1021,7 +1021,7 @@ SHEETS = '''<dialog id="release" class="sheet" aria-labelledby="rs-t"><div class
   <div><p class="label" data-r-kind></p><h2 class="h1" id="rs-t" data-r-title style="margin:8px 0 6px"></h2><p class="mute" data-r-artist></p>
   <div class="btns"><button type="button" class="btn sm todo-link" disabled>Spotify</button><button type="button" class="btn sm alt todo-link" disabled>Apple Music</button><button type="button" class="btn sm alt todo-link" disabled data-r-watch hidden>Watch</button></div>
   <dl class="kv"><div><dt>Artist</dt><dd data-r-credit></dd></div><div><dt>Year</dt><dd data-r-year></dd></div><div><dt>Type</dt><dd data-r-type></dd></div><div><dt>Label</dt><dd>4700 Enterprises</dd></div></dl>
-  <p class="small mute">Tracklist and full credits to add.</p></div></div>
+  </div></div>
   <p class="label" style="margin-top:8px">More from this artist</p><div class="disc-row" data-r-more></div>
 </div></dialog>
 <dialog id="beat" class="sheet" aria-labelledby="bs-t"><div class="dlg">
@@ -1142,7 +1142,8 @@ def header(m, current):
 
 def footer(m):
     explore = "".join(f'<li><a href="{m.link(p)}">{e(n)}</a></li>' for p, n in C.NAV + [("press", "Press kit")])
-    follow = "".join((f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' if ok else f'<li><span>{e(n)} <small>(link to add)</small></span></li>') for n, u, ok in C.SOCIALS)
+    # Only confirmed links show; unconfirmed ones stay hidden until SOCIALS marks them True.
+    follow = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u, ok in C.SOCIALS if ok and u)
     return f'''<footer class="foot grain"><div class="wrap">
   <div class="foot-grid">
     <div><p class="label"><i></i>4700 Enterprises</p><p class="lead">Independent music from South Florida since 2017. @4700enterprises everywhere.</p>{soc_icons("soc big-soc")}</div>
@@ -1151,7 +1152,7 @@ def footer(m):
     <div><h2>Contact</h2><p class="mail">{e(C.EMAIL)}</p><p><a href="tel:+1{re.sub(r"\D", "", C.POLICY_FILL["phone"])}">{e(C.POLICY_FILL["phone"])}</a></p><p>Based in South Florida.<br>Working with artists everywhere.</p></div>
   </div>
   <div class="big rv">{m.logo(kind="lockup")}</div>
-  <div class="base"><span>© 2027 4700 Enterprises LLC · South Florida</span><span><a href="{m.link("beats", "terms")}">License terms</a> · <a href="{m.link("policies")}">Policies</a> · <a href="{m.link("policies", "privacy")}">Privacy</a></span><a href="#main" data-top>Back to top ↑</a></div>
+  <div class="base"><span>© <span data-year>2026</span> 4700 Enterprises LLC · South Florida</span><script>document.querySelectorAll("[data-year]").forEach(function(n){{n.textContent=new Date().getFullYear()}})</script><span><a href="{m.link("beats", "terms")}">License terms</a> · <a href="{m.link("policies")}">Policies</a> · <a href="{m.link("policies", "privacy")}">Privacy</a></span><a href="#main" data-top>Back to top ↑</a></div>
 </div></footer>'''
 
 
@@ -1206,6 +1207,10 @@ def build_site(out):
         fname = "index.html" if pid == "home" else pid + ".html"
         path = "/" if pid == "home" else "/" + pid
         canon = f'<link rel="canonical" href="{C.SITE_URL}{path}"><meta property="og:url" content="{C.SITE_URL}{path}">' if pid != "404" else '<meta name="robots" content="noindex">'
+        if pid == "home":
+            org = {"@context": "https://schema.org", "@type": "Organization", "name": "4700 Enterprises", "legalName": "4700 Enterprises LLC", "url": C.SITE_URL, "logo": C.SITE_URL + "/assets/logo/icon-512.png", "email": C.EMAIL, "foundingDate": "2017", "description": C.PRESS_SHORT, "sameAs": [u for n, u, ok in C.SOCIALS if ok and u]}
+            canon += '<script type="application/ld+json">' + json.dumps(org) + '</script>'
+        canon += '<script defer src="/_vercel/insights/script.js"></script>'
         og = canon + f'''<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="{C.SITE_URL}/assets/logo/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/logo/icon-180.png">'''
         body = BODIES[pid](m) if pid in BODIES else phead(m, "404", "Page not found", "That page isn’t here. Try the home page.") + f'<section class="band"><div class="wrap">{btn("Go home", "index.html")}</div></section>'
