@@ -1152,7 +1152,7 @@ def footer(m):
     <div><h2>Contact</h2><p class="mail">{e(C.EMAIL)}</p><p><a href="tel:+1{re.sub(r"\D", "", C.POLICY_FILL["phone"])}">{e(C.POLICY_FILL["phone"])}</a></p><p>Based in South Florida.<br>Working with artists everywhere.</p></div>
   </div>
   <div class="big rv">{m.logo(kind="lockup")}</div>
-  <div class="base"><span>© <span data-year>2026</span> 4700 Enterprises LLC · South Florida</span><script>document.querySelectorAll("[data-year]").forEach(function(n){{n.textContent=new Date().getFullYear()}})</script><span><a href="{m.link("beats", "terms")}">License terms</a> · <a href="{m.link("policies")}">Policies</a> · <a href="{m.link("policies", "privacy")}">Privacy</a></span><a href="#main" data-top>Back to top ↑</a></div>
+  <div class="base"><span>© <span data-cy>2026</span> 4700 Enterprises LLC · South Florida</span><script>document.querySelectorAll("[data-cy]").forEach(function(n){{n.textContent=new Date().getFullYear()}})</script><span><a href="{m.link("beats", "terms")}">License terms</a> · <a href="{m.link("policies")}">Policies</a> · <a href="{m.link("policies", "privacy")}">Privacy</a></span><a href="#main" data-top>Back to top ↑</a></div>
 </div></footer>'''
 
 
