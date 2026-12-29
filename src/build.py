@@ -209,7 +209,7 @@ def rel_card(m, r, extra_cls=""):
     text = " ".join([r["t"], r["c"], str(r["y"]), r["k"]]).lower()
     kind = "album" if r["k"].startswith("Album") else "ep" if r["k"].startswith("EP") else "single" if r["k"] == "Single" else "other"
     sp = C.SPOTIFY_ALBUM.get(r["t"])
-    am = C.APPLE_ARTIST.get(r["a"][0])
+    am = C.APPLE_ALBUM.get(r["t"]) or C.APPLE_ARTIST.get(r["a"][0])  # the album when known, else the artist page
     # only real destinations: a missing link is left out instead of showing a dead control
     lk = lambda n, u: f'<a href="{e(u)}" target="_blank" rel="noopener" aria-label="{e(r["t"])} on {n} (opens in a new tab)">{n}</a>' if u else ""
     links = '<span class="links">' + lk("Spotify", sp) + lk("Apple Music", am) + "</span>"
