@@ -390,7 +390,7 @@ WHY = [
 HOME_COPY = {
     "wwd": ("Four ways in. One sound.", "Everything we do starts in the studio and ends with your music in people’s ears."),
     "roster": "The voices and the hands behind the 4700 sound.",
-    "beats_t": "Your next single starts here",
+    "beats_t": "Find the beat. Write the song.",
     "services_t": "Your record deserves a team",
     "timeline_t": "Ten years, no shortcuts",
     "merch_lead": "The 4700 Enterprises hoodie, crew shirt and long sleeve. Printed when you order, shipped to your door.",
@@ -404,8 +404,8 @@ HOOKS = {
     "merch": "Wear the label.",
     "services": "From the first session to release day.",
     "about": "Ten years independent, and just getting started.",
-    "contact": "Pick a reason, and we’ll get back to you.",
-    "press": "Everything you need, nothing you don’t.",
+    "contact": "Tell us what you need. We reply within 1 to 3 business days.",
+    "press": "Bios, photos and facts, ready to download.",
 }
 
 QUICK = [("releases", "Listen"), ("beats", "Beats"), ("merch", "Merch"), ("contact", "Contact")]
@@ -545,7 +545,7 @@ APPLE_ARTIST = {
 HERO = {
     "title": "Made in|South Florida.|Played|everywhere.",
     "rot_lead": "We make",
-    "lead": "Two producers from Miami started 4700 in 2017. Seventy five releases later, the doors are open: music, beats, merch and a team for independent artists.",
+    "lead": "Two Miami producers started 4700 in 2017. Seventy-five releases later, we make records, sell beats and merch, and back independent artists.",
 }
 
 # Photos that are black and white files (crops from the Dec 15 designs). On hover they take a holo tint until the color originals arrive.

@@ -23,8 +23,8 @@ FORM_ENDPOINT = "https://formspree.io/f/mkgjnbnr"  # Formspree form for the sign
 PALETTE = next((a for a in sys.argv[1:] if not a.startswith("--")), "chrome")
 LOGO_DIR = ROOT.parent / "4700-enterprises-logo" / "approved"
 TOKENS = ((SRC / "tokens.css") if (SRC / "tokens.css").exists() else (LOGO_DIR / "tokens.css")).read_text()
-CSS = (SRC / "palettes.css").read_text() + "\n" + (SRC / "site.css").read_text()
-JS = (SRC / "site.js").read_text()
+CSS = (SRC / "palettes.css").read_text() + "\n" + (SRC / "site.css").read_text() + "\n" + (SRC / "refine.css").read_text()
+JS = (SRC / "site.js").read_text() + "\n" + (SRC / "refine.js").read_text()
 FONTS = "https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@1,125,900&family=Montserrat:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
 e = html.escape
 
@@ -132,7 +132,7 @@ def ext(label, url, alt=False, sm=False):
     cls = "btn" + (" alt" if alt else "") + (" sm" if sm else "")
     if url:
         return f'<a class="{cls}" href="{e(url)}" target="_blank" rel="noopener"><span class="roll" data-t="{e(label)}">{e(label)}</span></a>'
-    return f'<button type="button" class="{cls} todo-link" disabled>{e(label)}</button>'
+    return ""  # no link yet: leave the button out rather than show one that does nothing
 
 
 def ph(tag, title="", cls=""):
@@ -204,8 +204,9 @@ def rel_card(m, r, extra_cls=""):
     kind = "album" if r["k"].startswith("Album") else "ep" if r["k"].startswith("EP") else "single" if r["k"] == "Single" else "other"
     sp = C.SPOTIFY_ALBUM.get(r["t"])
     am = C.APPLE_ARTIST.get(r["a"][0])
-    lk = lambda n, u: f'<a href="{e(u)}" target="_blank" rel="noopener">{n}</a>' if u else f'<a aria-disabled="true">{n}</a>'
-    links = '<span class="links">' + lk("Spotify", sp) + lk("Apple Music", am) + (lk("Watch", "") if r["v"] else "") + "</span>"
+    # only real destinations: a missing link is left out instead of showing a dead control
+    lk = lambda n, u: f'<a href="{e(u)}" target="_blank" rel="noopener" aria-label="{e(r["t"])} on {n} (opens in a new tab)">{n}</a>' if u else ""
+    links = '<span class="links">' + lk("Spotify", sp) + lk("Apple Music", am) + "</span>"
     return f'''<article class="rel {extra_cls}" tabindex="0" data-item data-tags="{" ".join(r["a"])}" data-kind="{kind}" data-year="{r["y"]}" data-text="{e(text)}"><div class="cover">{cover(m, r)}</div><h3>{e(r["t"])}</h3><p class="meta">{e(r["c"])} · {r["y"]} · {e(r["k"])}</p>{links}</article>'''
 
 
@@ -241,7 +242,7 @@ def signup(m, line, sid):
 
 
 def htl():
-    return '<div class="htl rv">' + "".join(f'<div><b>{e(y)}</b><span class="lbl">{e(t)}</span><p>{e(d)}</p></div>' for y, t, d in C.TIMELINE) + "</div>"
+    return '<div class="htl rv" tabindex="0" role="region" aria-label="Timeline, 2017 to 2027">' + "".join(f'<div><b>{e(y)}</b><span class="lbl">{e(t)}</span><p>{e(d)}</p></div>' for y, t, d in C.TIMELINE) + "</div>"
 
 
 def cta_band(m):
@@ -339,7 +340,7 @@ def lic_table():
             ("Beat stays on the store", ["Yes", "Yes", "Yes", "No, it’s yours alone"])]
     head = "".join(f'<th scope="col"{" class=pick" if i == 1 else ""}><span>{e(n)}</span><b>{e(p)}</b></th>' for i, (n, p) in enumerate(zip(names, prices)))
     body = "".join("<tr><th scope=\"row\">" + e(r) + "</th>" + "".join(f'<td{" class=pick" if i == 1 else ""}{" data-no" if v == "No" else ""}>{e(v)}</td>' for i, v in enumerate(vals)) + "</tr>" for r, vals in rows)
-    return f'<div class="cmp-wrap rv"><table class="cmp"><caption class="vh">What each license covers</caption><thead><tr><td></td>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+    return f'<div class="cmp-wrap rv" tabindex="0" role="region" aria-label="License comparison"><table class="cmp"><caption class="vh">What each license covers</caption><thead><tr><td></td>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
 def bundle_band(m):
@@ -544,7 +545,7 @@ def page_home(m):
 </section>
 <section class="band" aria-labelledby="s3" data-rail-label="Roster">
   <div class="wrap">
-    {sec("04", "Roster", "Two artists, six producers, one sound", C.HOME_COPY["roster"])}
+    {sec("04", "Roster", "Two artists. Six producers.", C.HOME_COPY["roster"])}
     <div class="duo">{duo}</div>
     <p class="label" style="margin:var(--s-8) 0 14px"><i></i>The producers</p>
     <div class="rows">{rows}</div>
@@ -1019,7 +1020,7 @@ SHEETS = '''<dialog id="release" class="sheet" aria-labelledby="rs-t"><div class
   <div class="dlg-top"><p class="label" data-r-crumb>Releases</p><button class="x" type="button" aria-label="Close">×</button></div>
   <div class="rs-grid"><div class="rs-cover" data-r-cover></div>
   <div><p class="label" data-r-kind></p><h2 class="h1" id="rs-t" data-r-title style="margin:8px 0 6px"></h2><p class="mute" data-r-artist></p>
-  <div class="btns"><button type="button" class="btn sm todo-link" disabled>Spotify</button><button type="button" class="btn sm alt todo-link" disabled>Apple Music</button><button type="button" class="btn sm alt todo-link" disabled data-r-watch hidden>Watch</button></div>
+  <div class="btns" data-r-links></div>
   <dl class="kv"><div><dt>Artist</dt><dd data-r-credit></dd></div><div><dt>Year</dt><dd data-r-year></dd></div><div><dt>Type</dt><dd data-r-type></dd></div><div><dt>Label</dt><dd>4700 Enterprises</dd></div></dl>
   </div></div>
   <p class="label" style="margin-top:8px">More from this artist</p><div class="disc-row" data-r-more></div>
@@ -1176,7 +1177,7 @@ def head(title, desc, extra=""):
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<script>document.documentElement.classList.add('js');try{{if(sessionStorage.getItem('4700-pre')==='1')document.documentElement.classList.add('pre-seen')}}catch(e){{}}try{{var t=localStorage.getItem('4700-theme');if(t==='light'||t==='dark')document.documentElement.dataset.mode=t}}catch(e){{}}</script>'''
+<script>document.documentElement.classList.add('js');try{{if(sessionStorage.getItem('4700-pre')==='1'||!/^\\/(index(\\.html)?)?$/.test(location.pathname))document.documentElement.classList.add('pre-seen')}}catch(e){{}}try{{var t=localStorage.getItem('4700-theme');if(t==='light'||t==='dark')document.documentElement.dataset.mode=t}}catch(e){{}}</script>'''
 
 
 def build_site(out):

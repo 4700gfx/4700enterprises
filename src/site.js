@@ -182,8 +182,11 @@
       if (!f.reportValidity()) return;
       const done = $('.done', f.parentElement);
       let sent = false;
+      const sb = $('button[type="submit"], button:not([type])', f);
       if (cfg.formEndpoint) {
+        sb?.setAttribute('aria-busy', 'true'); if (sb) sb.disabled = true;
         try { const r = await fetch(cfg.formEndpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) }); sent = r.ok; } catch (err) { sent = false; }
+        sb?.removeAttribute('aria-busy'); if (sb) sb.disabled = false;
         if (!sent) { if (done) { done.textContent = 'Something went wrong. Please email ' + (cfg.email || 'us') + '.'; done.classList.add('show'); } return; }
       }
       if (!cfg.formEndpoint && cfg.email) {
@@ -268,7 +271,9 @@
     $('[data-r-type]', rs).textContent = meta[2];
     $('[data-r-kind]', rs).textContent = meta[2] + ' · ' + meta[1];
     $('[data-r-crumb]', rs).textContent = 'Releases / ' + title;
-    $('[data-r-watch]', rs).hidden = !$('.links', card).textContent.includes('Watch');
+    // listen buttons: the card's own links, so the sheet never shows a button that goes nowhere
+    const lbox = $('[data-r-links]', rs);
+    if (lbox) lbox.innerHTML = $$('.links a[href]', card).map((a, i) => `<a class="btn sm${i ? ' alt' : ''}" href="${a.getAttribute('href')}" target="_blank" rel="noopener"><span>${i ? '' : 'Listen on '}${a.textContent}</span></a>`).join('');
     const cov = $('[data-r-cover]', rs); cov.innerHTML = ''; cov.append($('.cover', card).firstElementChild.cloneNode(true));
     const who = card.dataset.tags.split(' ')[0];
     const seen = new Set([title]);
@@ -369,8 +374,8 @@
     $$('.sec .h1, .split-me').forEach(h => {
       if (h.classList.contains('split')) return;
       const words = h.textContent.trim().split(/\s+/);
-      h.setAttribute('aria-label', h.textContent.trim());
-      h.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true"><span style="--wi:${i}">${w.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span></span>`).join(' ');
+      const full = h.textContent.trim().replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      h.innerHTML = `<span class="vh">${full}</span>` + words.map((w, i) => `<span class="w" aria-hidden="true"><span style="--wi:${i}">${w.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span></span>`).join(' ');
       h.classList.add('split');
     });
     $$('.hero .display, .phead .display, .display.chrome').forEach(h => h.classList.add('wipe'));
@@ -393,14 +398,8 @@
     // magnetic buttons
     $$('.circle-btn, .acts .cta, .hero .btns .btn').forEach(b => {
       b.classList.add('magnetic');
-      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .12}px, ${(e.clientY - r.top - r.height / 2) * .16}px)`; });
       b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-    // tilt
-    $$('.duo a, .card.spot, .route, .rel-hero .photo').forEach(c => {
-      c.classList.add('tilt');
-      c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-3px)`; });
-      c.addEventListener('pointerleave', () => { c.style.transform = ''; });
     });
   }
   // roster page filter: all, artists, producers
@@ -557,7 +556,7 @@
     const secs = $$('section[aria-labelledby]', page).filter(sec => !sec.classList.contains('phead')).map(sec => {
       const h = document.getElementById(sec.getAttribute('aria-labelledby'));
       if (!h || !page.contains(h)) return null;
-      const label = sec.dataset.railLabel || h.textContent.trim();
+      const label = sec.dataset.railLabel || (h.querySelector('.vh') || h).textContent.trim();
       return { sec, id: h.id, label };
     }).filter(Boolean);
     if (secs.some(s => s.sec.dataset.railLabel)) secs.splice(0, secs.length, ...secs.filter(s => s.sec.dataset.railLabel));
@@ -622,24 +621,16 @@
   const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   $$('[data-words]').forEach(p => {
     if (p.dataset.wsplit) return;
-    const t = p.textContent.trim(); p.setAttribute('aria-label', t); p.dataset.wsplit = 1;
-    p.innerHTML = t.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true" style="--w:${i}">${esc(w)}</span>`).join(' ');
+    const t = p.textContent.trim(); p.dataset.wsplit = 1;
+    // screen readers get the sentence once (hidden copy); the animated words are hidden from them
+    p.innerHTML = `<span class="vh">${esc(t)}</span>` + t.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true" style="--w:${i}">${esc(w)}</span>`).join(' ');
   });
   const lineIndex = () => $$('.split').forEach(h => {
     let top = null, li = -1;
     $$('.w', h).forEach(w => { const y = w.offsetTop; if (top === null || y > top + 4) { li++; top = y; } w.firstElementChild?.style.setProperty('--li', li); });
   });
-  const scramble = el => {
-    if (reduce || el.dataset.done) return; el.dataset.done = 1;
-    const final = el.textContent, chars = '4700ENTRPISABCDGHKLMOUVWXYZ#/+';
-    let f = 0; const total = 22;
-    const step = () => {
-      f++;
-      el.textContent = final.split('').map((c, i) => c === ' ' || i < (f / total) * final.length ? c : chars[(Math.random() * chars.length) | 0]).join('');
-      if (f < total) requestAnimationFrame(step); else el.textContent = final;
-    };
-    step();
-  };
+  // labels and page hooks fade up (they used to scramble their letters, which was hard to read)
+  const scramble = el => { el.classList.add('lit'); };
 
   // --- reveal orchestration: each hero plays its sequence once the preloader is gone; sections as they scroll in
   const goHero = hx => {
@@ -658,7 +649,7 @@
   }), { rootMargin: '0px 0px -10% 0px' }) : null;
   const watchText = () => {
     $$('[data-words]:not(.in)').forEach(p => { if (!p.closest('.hx')) io ? io.observe(p) : p.classList.add('in'); });
-    $$('.sec .label').forEach(l => io && io.observe(l));
+    $$('.sec .label').forEach(l => io ? io.observe(l) : l.classList.add('lit'));
   };
   const heroes = () => $$('.hx').filter(h => !h.closest('[hidden]'));
   const startHeroes = () => { root.classList.add('ready'); heroes().forEach(h => io ? io.observe(h) : goHero(h)); };
@@ -673,13 +664,14 @@
     setTimeout(startHeroes, 380);
     setTimeout(() => pre.classList.add('gone'), 950);
   };
-  if (!pre || reduce || seen) { pre?.classList.add('done', 'gone'); startHeroes(); }
+  const isHome = /^\/(index(\.html)?)?$/.test(location.pathname) || $$('[data-page]').length > 1;
+  if (!pre || reduce || seen || !isHome) { pre?.classList.add('done', 'gone'); try { sessionStorage.setItem('4700-pre', '1'); } catch (e) {} startHeroes(); }
   else {
     if (seen) pre.classList.add('quick');
     const n = $('[data-pre-n]', pre), bar = $('[data-pre-bar]', pre), disc = $('[data-pre-disc]', pre);
     const imgs = $$('img').filter(i => !i.closest('[hidden]') && i.loading !== 'lazy').slice(0, 4);
     let loaded = 0, shown = 0, t0 = performance.now();
-    const minT = seen ? 0 : 750;
+    const minT = seen ? 0 : 600;
     imgs.forEach(i => { if (i.complete) loaded++; else { i.addEventListener('load', () => loaded++, { once: true }); i.addEventListener('error', () => loaded++, { once: true }); } });
     let auto = 0;
     const tick = t => {
@@ -690,7 +682,7 @@
       if (n) n.textContent = String(Math.round(shown)).padStart(2, '0');
       if (bar) bar.style.setProperty('--p', shown / 100);
       if (disc && !disc.classList.contains('dragging') && !disc.classList.contains('thrown')) { auto += 2.2 + (1 - shown / 100) * 3; disc.style.setProperty('--rot', auto + 'deg'); }
-      if (shown > 97 || t - t0 > 1500) { if (n) n.textContent = '100'; setTimeout(finishPre, seen ? 0 : 140); return; }
+      if (shown > 97 || t - t0 > 1200) { if (n) n.textContent = '100'; setTimeout(finishPre, seen ? 0 : 140); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

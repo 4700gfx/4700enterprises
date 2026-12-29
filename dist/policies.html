@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@1,125,900&family=Montserrat:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('4700-pre')==='1')document.documentElement.classList.add('pre-seen')}catch(e){}try{var t=localStorage.getItem('4700-theme');if(t==='light'||t==='dark')document.documentElement.dataset.mode=t}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('4700-pre')==='1'||!/^\/(index(\.html)?)?$/.test(location.pathname))document.documentElement.classList.add('pre-seen')}catch(e){}try{var t=localStorage.getItem('4700-theme');if(t==='light'||t==='dark')document.documentElement.dataset.mode=t}catch(e){}</script>
 <link rel="stylesheet" href="css/site.css">
 <script>window.SITE_CONFIG = {"formEndpoint": "https://formspree.io/f/mkgjnbnr", "checkout": false, "email": "publishingfor4700@gmail.com"};</script>
 </head>
@@ -126,7 +126,7 @@
   <div class="dlg-top"><p class="label" data-r-crumb>Releases</p><button class="x" type="button" aria-label="Close">×</button></div>
   <div class="rs-grid"><div class="rs-cover" data-r-cover></div>
   <div><p class="label" data-r-kind></p><h2 class="h1" id="rs-t" data-r-title style="margin:8px 0 6px"></h2><p class="mute" data-r-artist></p>
-  <div class="btns"><button type="button" class="btn sm todo-link" disabled>Spotify</button><button type="button" class="btn sm alt todo-link" disabled>Apple Music</button><button type="button" class="btn sm alt todo-link" disabled data-r-watch hidden>Watch</button></div>
+  <div class="btns" data-r-links></div>
   <dl class="kv"><div><dt>Artist</dt><dd data-r-credit></dd></div><div><dt>Year</dt><dd data-r-year></dd></div><div><dt>Type</dt><dd data-r-type></dd></div><div><dt>Label</dt><dd>4700 Enterprises</dd></div></dl>
   </div></div>
   <p class="label" style="margin-top:8px">More from this artist</p><div class="disc-row" data-r-more></div>
