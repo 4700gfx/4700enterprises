@@ -1,0 +1,14 @@
+{
+  "title": "Your Name",
+  "artists": [
+    "nayla-sky"
+  ],
+  "credit": "Nayla Sky featuring Kojo Osei",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-your-name.jpg",
+  "spotify": "https://open.spotify.com/album/4qeFoJk1jFM1CxRa66cJZn",
+  "order": 10,
+  "apple_music": "https://music.apple.com/us/album/6812458334"
+}

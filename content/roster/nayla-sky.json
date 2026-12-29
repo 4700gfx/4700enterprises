@@ -1,0 +1,42 @@
+{
+  "name": "Nayla Sky",
+  "slug": "nayla-sky",
+  "type": "artist",
+  "order": 3,
+  "meta": "Recording artist · With 4700 since 2026",
+  "based_in": "",
+  "since": "2026",
+  "bio": [
+    "Nayla Sky is a recording artist with 4700 Enterprises. In 2026 she released 3 albums and 17 singles.",
+    "Her albums are Before The SZN, made with Suppa, LoverGirl SZN and the holiday album Christmas In The 305. Her singles include Silk Press, Soft Life and Too Good To Stop with Suppa, plus collaborations like Your Name with Kojo Osei and Feels Like Heaven with Bryce Lenyx."
+  ],
+  "stats": [
+    {
+      "value": "3",
+      "label": "albums"
+    },
+    {
+      "value": "17",
+      "label": "singles"
+    },
+    {
+      "value": "2026",
+      "label": ""
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Listen on Spotify",
+      "url": "https://open.spotify.com/artist/01qFkkdKmmxQhXrMqXEQU4"
+    },
+    {
+      "label": "Apple Music",
+      "url": "https://music.apple.com/us/artist/nayla-sky/1896607814"
+    }
+  ],
+  "photo": "/src/photos/cover-before-the-szn.jpg",
+  "photo_2": "/src/photos/cover-lovergirl-szn.jpg",
+  "spotify": "https://open.spotify.com/artist/01qFkkdKmmxQhXrMqXEQU4",
+  "featured": "LoverGirl SZN",
+  "apple_music": "https://music.apple.com/us/artist/nayla-sky/1896607814"
+}

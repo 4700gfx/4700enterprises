@@ -1,13 +1,15 @@
 {
   "title": "Too Good To Stop",
   "artists": [
+    "nayla-sky",
     "suppa"
   ],
-  "credit": "Suppa",
+  "credit": "Nayla Sky with Suppa",
   "year": 2026,
   "kind": "Single",
   "video": false,
   "cover": "/src/photos/cover-too-good-to-stop.jpg",
   "spotify": "https://open.spotify.com/album/1hR1ngvdHBlLA4IgyPmTby",
-  "order": 18
+  "order": 18,
+  "apple_music": "https://music.apple.com/us/album/6768819169"
 }

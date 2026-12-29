@@ -1,13 +1,15 @@
 {
   "title": "Before The SZN",
   "artists": [
+    "nayla-sky",
     "suppa"
   ],
-  "credit": "Suppa",
+  "credit": "Nayla Sky with Suppa",
   "year": 2026,
   "kind": "Album",
   "video": false,
   "cover": "/src/photos/cover-before-the-szn.jpg",
   "spotify": "https://open.spotify.com/album/0jVR9dKwKmx10AAp3HGwpq",
-  "order": 3
+  "order": 3,
+  "apple_music": "https://music.apple.com/us/album/6781393470"
 }

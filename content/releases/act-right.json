@@ -1,0 +1,14 @@
+{
+  "title": "Act Right",
+  "artists": [
+    "nayla-sky"
+  ],
+  "credit": "Nayla Sky and Véya",
+  "year": 2026,
+  "kind": "Single",
+  "video": false,
+  "cover": "/src/photos/cover-act-right.jpg",
+  "spotify": "https://open.spotify.com/album/4paP4H8FkD7WMMAj7aw33v",
+  "order": 10,
+  "apple_music": "https://music.apple.com/us/album/6845349026"
+}

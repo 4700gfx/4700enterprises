@@ -81,6 +81,7 @@ collections:
         default: Single
       - { name: cover, label: Cover art, widget: image, required: false, hint: "Square artwork, at least 1000 px. JPG, PNG or WebP." }
       - { name: spotify, label: Spotify link, widget: string, required: false, pattern: ['^$|^https://', "Paste the full link, starting with https://"] }
+      - { name: apple_music, label: Apple Music link, widget: string, required: false, pattern: ['^$|^https://', "Paste the full album link, starting with https://"], hint: "The album or single on Apple Music. It also puts an Apple Music player on the member page when this is their featured release." }
       - { name: video, label: Has a music video, widget: boolean, default: false }
       - { name: order, label: Position within its year, widget: number, value_type: int, default: 0, required: false, hint: "Lower shows first among releases of the same year and type. New releases start at 0, so they come first." }
       - { name: hidden, label: Hide from the site, widget: boolean, default: false, required: false }
@@ -110,6 +111,8 @@ collections:
         options: [{ label: Recording artist, value: artist }, { label: Producer, value: producer }]
       - { name: order, label: Order on the page, widget: number, value_type: int, default: 99, hint: "Lower shows first. Keep Blackmon Don and Suppa as the first two producers." }
       - { name: meta, label: Role line, widget: string, hint: "e.g. Recording artist · North Miami, FL · With 4700 since 2023" }
+      - { name: based_in, label: Based in, widget: string, required: false, hint: "Artists only. City for the artist page and press kit, e.g. North Miami, FL. Leave empty if unknown." }
+      - { name: since, label: With 4700 since, widget: string, required: false, hint: "Artists only. The year they joined, e.g. 2023." }
       - name: bio
         label: Bio
         widget: list
@@ -141,6 +144,7 @@ collections:
       - { name: photo_2, label: Second photo, widget: image, required: false, condition: { field: type, eq: artist }, hint: "A candid shot for the artist page and press kit." }
       - { name: spotify, label: Spotify artist page, widget: string, required: false, pattern: ['^$|^https://', "Paste the full link, starting with https://"] }
       - { name: apple_music, label: Apple Music artist page, widget: string, required: false, pattern: ['^$|^https://', "Paste the full link, starting with https://"] }
+      - { name: featured, label: Featured release, widget: string, required: false, hint: "Title of the release to play at the top of their page, exactly as on the Releases page. Leave empty for their newest album or single." }
       - { name: hidden, label: Hide from the site, widget: boolean, default: false, required: false }
 
   # ------------------------------------------------------------ merch

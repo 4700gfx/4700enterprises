@@ -78,3 +78,8 @@ Prices come from the license tiers, so nothing per beat is needed for those. The
 - Home page has Organization structured data (name, logo, email, founding year, Instagram and YouTube) for search engines.
 - Every page loads Vercel Web Analytics. It starts counting once Web Analytics is turned on in the Vercel project (Analytics tab > Enable); until then the script does nothing.
 - Canonical links, the sitemap and the share image point to https://4700enterprises.net, so connect the domain in Vercel before sharing links.
+
+## Member pages and press kits (Dec 29)
+- Every artist and producer in content/roster/ gets a page at /<slug> (for example /baloww), built by page_member() in src/build.py: players, story, every release, who they make records with, and the press kit. Links to roster people (m.link("roster", slug)) now go to these pages.
+- Players: the member's featured release on Spotify and Apple Music. Set "featured" on the roster entry to pick it (default: newest album or EP). The Apple Music player shows when that release has an "apple_music" album link in content/releases/; otherwise the second player is their popular tracks on Spotify.
+- Press kits: python3 src/press_kits.py prints a one-page branded PDF per member into src/assets/press-kits/ (needs Node with playwright-core and Chromium; set CHROME to the browser's path). build.py copies them to dist/assets/press/kits/. Run it again after a bio, photo or release changes, then rebuild and commit the PDFs, since Vercel has no browser to print them.

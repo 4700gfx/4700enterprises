@@ -5,8 +5,8 @@ without any other change. Each part is only replaced when its JSON exists, so th
 site still builds from content.py alone. Set CMS_OFF=1 to ignore content/.
 
 Edited in content/ (by the Label OS dashboard or by hand):
-  content/roster/*.json     artists and producers (ARTISTS, PRODUCERS, PEOPLE, photos, Spotify and Apple links)
-  content/releases/*.json   releases (RELEASES, COVERS, SPOTIFY_ALBUM)
+  content/roster/*.json     artists and producers (ARTISTS, PRODUCERS, PEOPLE, photos, Spotify and Apple links, FEATURED)
+  content/releases/*.json   releases (RELEASES, COVERS, SPOTIFY_ALBUM, APPLE_ALBUM)
   content/beats/*.json      beats added in the CMS (CMS_BEATS; beats/beats.csv still works too)
   content/merch/*.json      merch (MERCH)
   content/settings/*.json   site settings, home page, page hooks, beat store, services, about and press, policies
@@ -81,6 +81,7 @@ def apply(ns):
             "slug": a["slug"], "name": a["name"], "meta": a.get("meta", ""), "bio": [b for b in a.get("bio", []) if b],
             "stats": [(s.get("value", ""), s.get("label", "")) for s in a.get("stats", [])],
             "buttons": [(b.get("label", ""), b.get("url", "")) for b in a.get("buttons", [])],
+            "based_in": a.get("based_in", ""), "since": str(a.get("since", "")),
         } for a in artists]
         ns["PRODUCERS"] = [(p["slug"], p["name"], p.get("meta", ""), " ".join(b for b in p.get("bio", []) if b)) for p in producers]
         ns["PEOPLE"] = {x["slug"]: x["name"] for x in artists + producers}
@@ -88,6 +89,7 @@ def apply(ns):
         ns["PRODUCER_PHOTOS"] = {p["slug"]: photo(p["photo"]) for p in producers if p.get("photo")}
         ns["SPOTIFY_ARTIST"] = {x["slug"]: x["spotify"] for x in roster if x.get("spotify")}
         ns["APPLE_ARTIST"] = {x["slug"]: x["apple_music"] for x in roster if x.get("apple_music")}
+        ns["FEATURED"] = {x["slug"]: x["featured"] for x in roster if x.get("featured")}
 
     rel = [r for r in _folder("releases") if not r.get("hidden")]
     if rel:
@@ -103,6 +105,7 @@ def apply(ns):
         ns["RELEASES"] = out
         ns["COVERS"] = {r["title"]: photo(r["cover"]) for r in rel if r.get("cover")}
         ns["SPOTIFY_ALBUM"] = {r["title"]: r["spotify"] for r in rel if r.get("spotify")}
+        ns["APPLE_ALBUM"] = {r["title"]: r["apple_music"] for r in rel if r.get("apple_music")}
 
     merch = sorted([m for m in _folder("merch") if not m.get("hidden")], key=lambda x: _int(x.get("order"), 999))
     if merch:

@@ -27,11 +27,15 @@ CSS = (SRC / "palettes.css").read_text() + "\n" + (SRC / "site.css").read_text()
 JS = (SRC / "site.js").read_text() + "\n" + (SRC / "refine.js").read_text()
 FONTS = "https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@1,125,900&family=Montserrat:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
 e = html.escape
+NUM = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
+_ART = {a["slug"] for a in C.ARTISTS}
+# albums and singles by the recording artists, 2024 to 2026 (the home and about page stat)
+ARTIST_RELEASES = sum(1 for r in C.RELEASES if r["a"] and r["a"][0] in _ART and r["k"] in ("Album", "Single") and 2024 <= r["y"] <= 2026)
 
 PAGES = [
     ("home", "4700 Enterprises: independent music from South Florida since 2017",
-     "4700 Enterprises is an independent label and media company from South Florida, home to Baloww and Biig Geech, a beat store, creative services and AI tools for artists."),
-    ("roster", "The roster | 4700 Enterprises", "Two artists, six producers, one sound. Meet Baloww, Biig Geech and the producers behind 4700 Enterprises."),
+     "4700 Enterprises is an independent label and media company from South Florida, home to Baloww, Biig Geech and Nayla Sky, a beat store, creative services and AI tools for artists."),
+    ("roster", "The roster | 4700 Enterprises", "Three artists, six producers, one sound. Meet Baloww, Biig Geech, Nayla Sky and the producers behind 4700 Enterprises."),
     ("releases", "Releases | 4700 Enterprises", "Ten years of records from the 4700 family, from Flacodopolis Vol. 1 to Earth Tones."),
     ("beats", "Beat store | 4700 Enterprises", "Beats and sample packs from the 4700 producers. Leases from $29.99, exclusives from $499."),
     ("policies", "Policies | 4700 Enterprises", "Delivery, refunds, merch returns, privacy and payment terms for the 4700 Enterprises store."),
@@ -53,6 +57,8 @@ class Mode:
     def link(self, page, anchor=""):
         if self.preview:
             return "#" + page + ("--" + anchor if anchor else "")
+        if page == "roster" and anchor in C.PEOPLE:
+            return "/" + anchor  # every artist and producer has a page of their own
         base = "/" if page == "home" else "/" + page
         return base + ("#" + anchor if anchor else "")
 
@@ -477,7 +483,7 @@ def page_home(m):
     titles = [r["t"] for r in C.RELEASES if r["k"] in ("Album", "Single") and r["y"] >= 2025][:14]
     marq = "".join(f"<span>{e(t)}</span>" for t in titles * 2)
     latest = "".join(rel_card(m, r) for r in C.RELEASES[:12])
-    duo = "".join(f'''<a href="{m.link("roster", a["slug"])}" class="rv" style="--d:{i}">{photo(m, C.ARTIST_PHOTOS[a["slug"]][0], a["name"], tag=f"A-0{i + 1}", tagr="With 4700 since 2023", cap=(a["name"], "Recording artist"))}<span class="arrow" aria-hidden="true"></span></a>''' for i, a in enumerate(C.ARTISTS))
+    duo = "".join(f'''<a href="{m.link("roster", a["slug"])}" class="rv" style="--d:{i}">{photo(m, C.ARTIST_PHOTOS[a["slug"]][0], a["name"], tag=f"A-0{i + 1}", tagr=f"With 4700 since {a['since']}" if a.get("since") else "", cap=(a["name"], "Recording artist"))}<span class="arrow" aria-hidden="true"></span></a>''' for i, a in enumerate(C.ARTISTS))
     rows = "".join(f'''<a class="row rv" style="--d:{i}" href="{m.link("roster", s)}">{person_photo(m, s, n)}<div><b>{e(n)}</b><span class="r2">{e(r.split(" · ")[0])}</span></div><span class="r3">{count_for(s)} releases<br>{e(r.split(" · ")[1])}</span><span class="arrow" aria-hidden="true"></span></a>''' for i, (s, n, r, b) in enumerate(C.PRODUCERS))
     acc = "".join(f'''<details class="rv"><summary><span><small>0{i + 1}</small>{e(n)}</span></summary><div class="inner"><div><p>{e(d)}</p><div class="tags">{"".join(f"<span>{e(t)}</span>" for t in C.SERVICE_TAGS[n])}</div></div>{btn("Start a project", m.link("services", "start"), alt=True, sm=True)}</div></details>''' for i, (n, d) in enumerate(C.SERVICES))
     wwd_ph = ["group", "f-suppa", "baloww-outside", "geech-garden"]
@@ -491,9 +497,9 @@ def page_home(m):
 <section class="band" aria-label="4700 in numbers"><div class="wrap">
   <div class="stats-strip rv">
     <div><b data-count="10">10</b><span>Years independent</span></div>
-    <div><b data-count="2">2</b><span>Recording artists</span></div>
-    <div><b data-count="6">6</b><span>Producers</span></div>
-    <div><b data-count="29">29</b><span>Albums and singles, 2024 to 2026</span></div>
+    <div><b data-count="{len(C.ARTISTS)}">{len(C.ARTISTS)}</b><span>Recording artists</span></div>
+    <div><b data-count="{len(C.PRODUCERS)}">{len(C.PRODUCERS)}</b><span>Producers</span></div>
+    <div><b data-count="{ARTIST_RELEASES}">{ARTIST_RELEASES}</b><span>Albums and singles from the artists, 2024 to 2026</span></div>
   </div>
 </div></section>
 <section class="band lanes-band" aria-labelledby="ln-h" data-rail-label="Start here">
@@ -511,7 +517,7 @@ def page_home(m):
     <div class="rv" style="--d:2">
       <p class="label"><i></i>01 · Ten years</p>
       <h2 class="display chrome" id="s1" style="font-size:clamp(40px,7vw,96px);margin:12px 0 18px">2017 to 2027</h2>
-      <p class="lead">Two producers from Miami with a simple idea: sign, develop and release independent talent the right way. Ten years later, with five albums and twenty four singles in the last three years alone, that idea is bigger than a label.</p>
+      <p class="lead">Two producers from Miami with a simple idea: sign, develop and release independent talent the right way. Ten years later, with eight albums and forty one singles from our artists in the last three years alone, that idea is bigger than a label.</p>
       <div class="btns">{btn("Read our story", m.link("about"))}</div>
     </div>
   </div>
@@ -545,7 +551,7 @@ def page_home(m):
 </section>
 <section class="band" aria-labelledby="s3" data-rail-label="Roster">
   <div class="wrap">
-    {sec("04", "Roster", "Two artists. Six producers.", C.HOME_COPY["roster"])}
+    {sec("04", "Roster", f"{NUM[len(C.ARTISTS)]} artists. {NUM[len(C.PRODUCERS)]} producers.", C.HOME_COPY["roster"])}
     <div class="duo">{duo}</div>
     <p class="label" style="margin:var(--s-8) 0 14px"><i></i>The producers</p>
     <div class="rows">{rows}</div>
@@ -585,7 +591,7 @@ def page_home(m):
 </section>
 {cta_band(m)}
 {press_band(m)}
-{signup(m, "New music, beat drops and news from 4700, straight to your inbox. No spam.", "home")}'''.replace('<h2 class="h1">New album: Earth Tones', '<h2 class="h1" id="s2">New album: Earth Tones').replace('<h2 class="h1">Two artists', '<h2 class="h1" id="s3">Two artists').replace(f'<h2 class="h1">{C.HOME_COPY["beats_t"]}', f'<h2 class="h1" id="s4">{C.HOME_COPY["beats_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["services_t"]}', f'<h2 class="h1" id="s5">{C.HOME_COPY["services_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["timeline_t"]}', f'<h2 class="h1" id="s6">{C.HOME_COPY["timeline_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["wwd"][0]}', f'<h2 class="h1" id="s1b">{C.HOME_COPY["wwd"][0]}')
+{signup(m, "New music, beat drops and news from 4700, straight to your inbox. No spam.", "home")}'''.replace('<h2 class="h1">New album: Earth Tones', '<h2 class="h1" id="s2">New album: Earth Tones').replace(f'<h2 class="h1">{NUM[len(C.ARTISTS)]} artists', f'<h2 class="h1" id="s3">{NUM[len(C.ARTISTS)]} artists').replace(f'<h2 class="h1">{C.HOME_COPY["beats_t"]}', f'<h2 class="h1" id="s4">{C.HOME_COPY["beats_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["services_t"]}', f'<h2 class="h1" id="s5">{C.HOME_COPY["services_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["timeline_t"]}', f'<h2 class="h1" id="s6">{C.HOME_COPY["timeline_t"]}').replace(f'<h2 class="h1">{C.HOME_COPY["wwd"][0]}', f'<h2 class="h1" id="s1b">{C.HOME_COPY["wwd"][0]}')
 
 
 HOOK_BY_LABEL = {"Policies": "policies", "Roster": "roster", "Releases": "releases", "Beat store": "beats", "Merch": "merch", "Services": "services", "About": "about", "Contact": "contact", "Press": "press"}
@@ -603,6 +609,7 @@ PAGE_HERO = {
     "Roster": {"title": "The|roster", "panels": [
         (_AP["baloww"][0], "Baloww", "Recording artist", ("roster", "baloww")),
         (_AP["biig-geech"][0], "Biig Geech", "Recording artist", ("roster", "biig-geech")),
+        *([(_AP["nayla-sky"][0], "Nayla Sky", "Recording artist", ("roster", "nayla-sky"))] if "nayla-sky" in _AP else []),
         (_PP["blackmon-don"], "Blackmon Don", "Producer", ("roster", "blackmon-don")),
         (_PP["suppa"], "Suppa", "Producer", ("roster", "suppa")),
         (_PP["flaco-royale"], "Flaco Royale", "Producer", ("roster", "flaco-royale")),
@@ -648,20 +655,22 @@ def page_roster(m):
         main, side = C.ARTIST_PHOTOS[a["slug"]]
         bio = "".join(f"<p>{e(p)}</p>" for p in a["bio"])
         bts = "".join(ext(l, u, alt=i > 0) for i, (l, u) in enumerate(a["buttons"]))
-        city = a["meta"].split(" · ")[1]
+        city, since = a.get("based_in", ""), a.get("since", "")
         al, si = a["stats"][0][0], a["stats"][1][0]
+        span = a["stats"][2][0] if len(a["stats"]) > 2 else ""
+        sp = f", {span}" if span else ""
         disc = "".join(rel_card(m, r) for r in [r for r in C.RELEASES if r["a"][0] == a["slug"] and r["k"] in ("Album", "Single")][:4])
         arts += f'''
 <article class="artist{" flip" if k % 2 else ""}" id="{a["slug"]}">
-  <div class="rv">{photo(m, main, a["name"], "main", tag=f"A-0{k + 1}", tagr="Signed 2023")}{photo(m, side, a["name"] + ", candid", "side")}</div>
-  <div class="rv" style="--d:2"><p class="label"><i></i>Recording artist · {e(city)}</p><h2 class="display chrome" style="font-size:var(--fs-display-l);margin:12px 0 0">{e(a["name"])}</h2>
-  <dl class="kv"><div><dt>Albums, 2024 to 2026</dt><dd data-count="{al}">{al}</dd></div><div><dt>Singles, 2024 to 2026</dt><dd data-count="{si}">{si}</dd></div><div><dt>With 4700 since</dt><dd>2023</dd></div><div><dt>Based in</dt><dd>{e(city)}</dd></div></dl>
-  {bio}<div class="btns">{bts}</div>
+  <div class="rv">{photo(m, main, a["name"], "main", tag=f"A-0{k + 1}", tagr=f"With 4700 since {since}" if since else "")}{photo(m, side, a["name"] + (", candid" if side != main else ""), "side")}</div>
+  <div class="rv" style="--d:2"><p class="label"><i></i>Recording artist{" · " + e(city) if city else ""}</p><h2 class="display chrome" style="font-size:var(--fs-display-l);margin:12px 0 0">{e(a["name"])}</h2>
+  <dl class="kv"><div><dt>Albums{sp}</dt><dd data-count="{al}">{al}</dd></div><div><dt>Singles{sp}</dt><dd data-count="{si}">{si}</dd></div>{f'<div><dt>With 4700 since</dt><dd>{e(since)}</dd></div>' if since else ""}{f'<div><dt>Based in</dt><dd>{e(city)}</dd></div>' if city else ""}</dl>
+  {bio}<div class="btns">{btn("Full page and press kit", m.link("roster", a["slug"]))}{bts}</div>
   <p class="label" style="margin-top:32px"><i></i>Latest from {e(a["name"])}</p><div class="disc-row">{disc}</div></div>
 </article>'''
     prods = "".join(f'''<article class="card spot producer rv" style="--d:{i % 3}" id="{s}">{person_photo(m, s, n, "sq")}<p class="label">{e(r)}</p><h3 class="h2">{e(n)}</h3><p class="small mute">{e(b)}</p><span class="badge">{count_for(s)} releases on the site</span>{ext("Spotify", C.SPOTIFY_ARTIST.get(s, ""), alt=True, sm=True)}</article>''' for i, (s, n, r, b) in enumerate(C.PRODUCERS))
-    return phead(m, "Roster", "The roster", "Two artists, six producers, one sound. Every 4700 record goes through the same process from the booth to release day, so the music comes out warm, clear and hard hitting every time.") + f'''
-<div class="wrap" style="padding-top:28px"><div class="chips" role="group" aria-label="Show"><button type="button" class="chip" data-rfilter="all" aria-pressed="true">All 8</button><button type="button" class="chip" data-rfilter="artists" aria-pressed="false">Artists 2</button><button type="button" class="chip" data-rfilter="producers" aria-pressed="false">Producers 6</button></div></div>
+    return phead(m, "Roster", "The roster", f"{NUM[len(C.ARTISTS)]} artists, {NUM[len(C.PRODUCERS)].lower()} producers, one sound. Every 4700 record goes through the same process from the booth to release day, so the music comes out warm, clear and hard hitting every time.") + f'''
+<div class="wrap" style="padding-top:28px"><div class="chips" role="group" aria-label="Show"><button type="button" class="chip" data-rfilter="all" aria-pressed="true">All {len(C.ARTISTS) + len(C.PRODUCERS)}</button><button type="button" class="chip" data-rfilter="artists" aria-pressed="false">Artists {len(C.ARTISTS)}</button><button type="button" class="chip" data-rfilter="producers" aria-pressed="false">Producers {len(C.PRODUCERS)}</button></div></div>
 <section class="band rgroup" data-group="artists" aria-label="Artists" style="padding-top:24px"><div class="wrap">
   {sec("01", "Artists", "The artists")}
   {arts}
@@ -672,6 +681,199 @@ def page_roster(m):
 </div></section>
 {cta_band(m)}
 {next_band(m, "roster")}'''
+
+
+
+# ---------------------------------------------------------------- member pages
+# Every artist and producer gets a page of their own at /<slug>, with players,
+# their full discography, who they make records with, and a press kit PDF.
+PRESS_KITS = SRC / "assets" / "press-kits"  # made by src/press_kits.py, one PDF per member
+
+
+def member(slug):
+    """Everything the member page and the press kit show for one person."""
+    a = next((x for x in C.ARTISTS if x["slug"] == slug), None)
+    rels = [r for r in C.RELEASES if slug in r["a"]]
+    if a:
+        role, city, since = "Recording artist", a.get("based_in", ""), a.get("since", "")
+        bio, buttons = list(a["bio"]), list(a["buttons"])
+        photos = list(dict.fromkeys(C.ARTIST_PHOTOS.get(slug, ())))
+        stats = a["stats"]
+        name, kind = a["name"], "artist"
+    else:
+        s, name, r, b = next(p for p in C.PRODUCERS if p[0] == slug)
+        role, _, city = r.partition(" · ")
+        since, bio, kind, stats = "", [b] if b else [], "producer", []
+        photos = [C.PRODUCER_PHOTOS[slug]] if slug in C.PRODUCER_PHOTOS else []
+        buttons = [("Listen on Spotify", C.SPOTIFY_ARTIST.get(slug, "")), ("Apple Music", C.APPLE_ARTIST.get(slug, ""))]
+    buttons = [(l, u) for l, u in buttons if u]
+    feat_t = C.FEATURED.get(slug)
+    feat = next((r for r in rels if r["t"] == feat_t), None) or next((r for r in rels if r["k"].startswith(("Album", "EP")) and C.SPOTIFY_ALBUM.get(r["t"])), None) or (rels[0] if rels else None)
+    albums = sum(1 for r in rels if r["k"].startswith("Album"))
+    eps = sum(1 for r in rels if r["k"].startswith("EP"))
+    singles = sum(1 for r in rels if r["k"] == "Single")
+    years = sorted({r["y"] for r in rels})
+    with_ = {}
+    for r in rels:
+        for o in r["a"]:
+            if o != slug and o in C.PEOPLE:
+                with_[o] = with_.get(o, 0) + 1
+    return {"slug": slug, "name": name, "kind": kind, "role": role, "city": city, "since": since, "bio": bio,
+            "buttons": buttons, "photos": photos, "stats": stats, "releases": rels, "featured": feat,
+            "albums": albums, "eps": eps, "singles": singles, "years": years,
+            "with": sorted(with_.items(), key=lambda x: -x[1]),
+            "spotify": C.SPOTIFY_ARTIST.get(slug, ""), "apple": C.APPLE_ARTIST.get(slug, "")}
+
+
+def member_pages():
+    out = []
+    for s in member_order():
+        p = member(s)
+        what = "recording artist" if p["kind"] == "artist" else p["role"].split(",")[0].lower()
+        desc = f"{p['name']}, {what} with 4700 Enterprises. Listen on Spotify and Apple Music, see every release and download the press kit."
+        out.append((s, f"{p['name']} | 4700 Enterprises", desc))
+    return out
+
+
+def member_order():
+    return [a["slug"] for a in C.ARTISTS] + [p[0] for p in C.PRODUCERS]
+
+
+def _sp_id(url, kind):
+    m_ = re.search(rf"open\.spotify\.com/{kind}/([A-Za-z0-9]+)", url or "")
+    return m_.group(1) if m_ else ""
+
+
+def _am_id(url):
+    m_ = re.search(r"music\.apple\.com/([a-z]{2})/album/(?:[^/?#]+/)?(\d+)", url or "")
+    return (m_.group(1), m_.group(2)) if m_ else None
+
+
+def player(kind, src, title, height):
+    """A lazy streaming player. Spotify and Apple Music both offer these embeds for albums."""
+    if kind == "apple":
+        attrs = 'allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"'
+    else:
+        attrs = 'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"'
+    return f'<div class="mp-embed {kind}" style="--h:{height}px"><iframe src="{e(src)}" title="{e(title)}" loading="lazy" {attrs}></iframe></div>'
+
+
+def kit_name(slug):
+    return f"4700-enterprises-press-kit-{slug}.pdf"
+
+
+def years_text(years):
+    if not years:
+        return ""
+    return str(years[0]) if years[0] == years[-1] else f"{years[0]} to {years[-1]}"
+
+
+def count_text(p):
+    parts = [(p["albums"], "album"), (p["eps"], "EP"), (p["singles"], "single")]
+    parts = [f"{n} {w}{'s' if n != 1 else ''}" for n, w in parts if n]
+    return ", ".join(parts[:-1]) + (" and " if len(parts) > 1 else "") + parts[-1] if parts else ""
+
+
+def page_member(m, slug):
+    p = member(slug)
+    name, rels, feat = p["name"], p["releases"], p["featured"]
+    covers = [C.COVERS[r["t"]] for r in rels if r["t"] in C.COVERS]
+    panels = [(ph_, name, p["role"].split(",")[0], "") for ph_ in p["photos"]]
+    for r in rels:
+        if len(panels) >= 4:
+            break
+        if r["t"] in C.COVERS and C.COVERS[r["t"]] not in p["photos"]:
+            panels.append((C.COVERS[r["t"]], r["t"], f'{r["k"].split(",")[0]} · {r["y"]}', ""))
+    n_rel = len(rels)
+    lead = f"{len(rels)} release{'s' if n_rel != 1 else ''} with 4700" + (f", {years_text(p['years'])}" if p["years"] else "") + ". Press play, read the story, grab the press kit."
+    hero = page_hero(m, name.replace(" ", "|", 1), p["role"] + (" · " + p["city"] if p["city"] else ""), lead, panels=panels or None)
+
+    # 01 listen: the featured release on Spotify and Apple Music, or their top tracks when Apple has no album link
+    play = ""
+    if feat:
+        sid = _sp_id(C.SPOTIFY_ALBUM.get(feat["t"]), "album")
+        am = _am_id(C.APPLE_ALBUM.get(feat["t"]))
+        art = _sp_id(p["spotify"], "artist")
+        cells = []
+        if sid:
+            cells.append(("Spotify", player("spotify", f"https://open.spotify.com/embed/album/{sid}?utm_source=generator", f"{feat['t']} on Spotify", 452)))
+        if am:
+            cells.append(("Apple Music", player("apple", f"https://embed.music.apple.com/{am[0]}/album/{am[1]}", f"{feat['t']} on Apple Music", 452)))
+        elif art:
+            cells.append((f"Popular on Spotify", player("spotify", f"https://open.spotify.com/embed/artist/{art}?utm_source=generator", f"{name} on Spotify, popular tracks", 452)))
+        grid = "".join(f'<div class="rv" style="--d:{i + 1}"><p class="label"><i></i>{e(l)}</p>{h}</div>' for i, (l, h) in enumerate(cells))
+        fc = C.COVERS.get(feat["t"])
+        play = f'''
+<section class="band" aria-labelledby="mp-ls"><div class="wrap">
+  {sec("01", "Listen", "Listen to " + name).replace('class="h1"', 'class="h1" id="mp-ls"')}
+  <div class="mp-feat rv">{photo(m, fc, feat["t"] + " cover", tag=f'{feat["k"].split(",")[0]} · {feat["y"]}') if fc else ""}<div><p class="label"><i></i>Featured release</p><h3 class="display chrome">{e(feat["t"])}</h3><p class="mute">{e(feat["c"])} · {feat["y"]} · {e(feat["k"])}</p></div></div>
+  <div class="mp-play">{grid}</div>
+  <p class="small mute" style="margin-top:14px">The players come from Spotify and Apple Music. Sign in there to hear full tracks.</p>
+</div></section>'''
+
+    # 02 the story
+    bio = "".join(f"<p>{e(x)}</p>" for x in p["bio"])
+    facts = [("Role", p["role"])]
+    if p["city"]:
+        facts.append(("Based in", p["city"]))
+    if p["since"]:
+        facts.append(("With 4700 since", p["since"]))
+    facts.append(("Releases on this site", str(n_rel)))
+    if count_text(p):
+        facts.append(("Albums, EPs and singles", count_text(p)))
+    kv = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in facts)
+    bts = "".join(ext(l, u, alt=i > 0) for i, (l, u) in enumerate(p["buttons"]))
+    real = [n_ for n_ in p["photos"] if not n_.startswith("cover-")]  # covers already show in the discography
+    pics = "".join(f'<div class="rv" style="--d:{i}">{photo(m, n_, name if i == 0 else name + ", second photo")}</div>' for i, n_ in enumerate(real))
+    story = f'''
+<section class="band grain" aria-labelledby="mp-ab"><div class="wrap">
+  {sec("02", "Story", "About " + name).replace('class="h1"', 'class="h1" id="mp-ab"')}
+  <div class="mp-about{" no-pic" if not real else ""}">
+    <div class="rv"><div class="mp-bio">{bio or f"<p>{e(name)} is part of the 4700 Enterprises family.</p>"}</div><dl class="kv mp-kv">{kv}</dl><div class="btns">{bts}</div></div>
+    {f'<div class="mp-pics">{pics}</div>' if pics else ""}
+  </div>
+</div></section>'''
+
+    # 03 every release, newest first
+    cards = "".join(rel_card(m, r, "rv") for r in rels)
+    disc = f'''
+<section class="band" aria-labelledby="mp-dc"><div class="wrap">
+  {sec("03", "Discography", "Every release", f"{n_rel} release{'s' if n_rel != 1 else ''} with 4700, newest first. Tap one for the links and more like it.").replace('class="h1"', 'class="h1" id="mp-dc"')}
+  <div class="rel-grid">{cards}</div>
+</div></section>''' if rels else ""
+
+    # 04 who they make records with on the roster
+    wl = "".join(f'<a class="row rv" style="--d:{i % 6}" href="{m.link("roster", o)}">{person_photo(m, o, C.PEOPLE[o])}<div><b>{e(C.PEOPLE[o])}</b><span class="r2">{"Recording artist" if any(a["slug"] == o for a in C.ARTISTS) else "Producer"}</span></div><span class="r3">{c} release{"s" if c != 1 else ""} together</span><span class="arrow" aria-hidden="true"></span></a>' for i, (o, c) in enumerate(p["with"]))
+    withs = f'''
+<section class="band grain" aria-labelledby="mp-wt"><div class="wrap">
+  {sec("04", "On the roster", "Made with").replace('class="h1"', 'class="h1" id="mp-wt"')}
+  <div class="rows">{wl}</div>
+</div></section>''' if wl else ""
+
+    # 05 press kit
+    kit = PRESS_KITS / kit_name(slug)
+    kbtn = f'<a class="btn" href="assets/press/kits/{kit_name(slug)}" download>Download the press kit (PDF)</a>' if kit.exists() and not m.preview else ""
+    photo_dl = "".join(f'<a class="btn alt sm" href="{m.photo_src(n_)}" download>Photo {i + 1}</a>' for i, n_ in enumerate(p["photos"]) if not n_.startswith("cover-"))
+    bio_id = f"mp-bio-{slug}"
+    press = f'''
+<section class="band" aria-labelledby="mp-pk"><div class="wrap">
+  {sec("05", "Press", "Press kit", f"A one-page PDF with the bio, facts, releases and links for {name}. For interviews and bookings, email {C.EMAIL}.").replace('class="h1"', 'class="h1" id="mp-pk"')}
+  <div class="rv">
+    <div class="dl-row"><div><b>Press kit</b><p class="small mute" style="margin:4px 0 0">Branded PDF, letter size</p></div><div class="btns" style="margin:0">{kbtn or '<span class="ph-tag" style="position:static">Coming soon</span>'}</div></div>
+    {f'<div class="dl-row"><div><b>Press photos</b><p class="small mute" style="margin:4px 0 0">Photos of {e(name)} as used on this site</p></div><div class="btns" style="margin:0">{photo_dl}</div></div>' if photo_dl else ""}
+    <div class="dl-row"><div style="flex:1 1 320px"><b>Bio</b><p class="small mute" id="{bio_id}" style="margin:4px 0 0;max-width:72ch">{e(" ".join(p["bio"]))}</p></div><button class="copy" type="button" data-copy="{bio_id}">Copy</button></div>
+  </div>
+</div></section>''' if p["bio"] else ""
+
+    order = member_order()
+    k = order.index(slug)
+    prv, nxt = order[k - 1], order[(k + 1) % len(order)]
+    nav = f'''
+<nav class="band mp-nav" aria-label="More from the roster"><div class="wrap mp-nav-in">
+  <a href="{m.link("roster", prv)}" class="rv"><small>Previous</small><b>{e(C.PEOPLE[prv])}</b></a>
+  <a href="{m.link("roster", nxt)}" class="rv"><small>Next</small><b>{e(C.PEOPLE[nxt])}</b></a>
+</div></nav>'''
+    return hero + play + story + disc + withs + press + nav + next_band(m, "member")
 
 
 def page_releases(m):
@@ -909,8 +1111,8 @@ def page_about(m):
   <div class="stats-strip rv" style="margin-top:var(--s-7)">
     <div><b data-count="2017" data-plain="1">2017</b><span>Founded</span></div>
     <div><b data-count="2">2</b><span>Cofounders</span></div>
-    <div><b data-count="8">8</b><span>Artists and producers</span></div>
-    <div><b data-count="29">29</b><span>Albums and singles, 2024 to 2026</span></div>
+    <div><b data-count="{len(C.ARTISTS) + len(C.PRODUCERS)}">{len(C.ARTISTS) + len(C.PRODUCERS)}</b><span>Artists and producers</span></div>
+    <div><b data-count="{ARTIST_RELEASES}">{ARTIST_RELEASES}</b><span>Albums and singles from the artists, 2024 to 2026</span></div>
   </div>
 </div></section>
 <section class="band" aria-labelledby="tl-h"><div class="wrap">
@@ -978,6 +1180,8 @@ def page_press(m):
     files = (("For dark backgrounds", "assets/press/4700-enterprises-logo-chrome-for-dark-backgrounds.png"),
              ("For light backgrounds", "assets/press/4700-enterprises-logo-chrome-for-light-backgrounds.png"),
              ("Original on black", "assets/press/4700-enterprises-logo-original.jpg"))
+    kits = "".join(f'<a class="btn alt sm" href="{f"assets/press/kits/{kit_name(s)}" if not m.preview else m.link("roster", s)}"{" download" if not m.preview else ""}>{e(C.PEOPLE[s])}</a>' for s in member_order() if (PRESS_KITS / kit_name(s)).exists())
+    kits = kits or '<span class="ph-tag" style="position:static">Coming soon</span>'
     if m.preview:
         logos = '<span class="small mute">Chrome logo for dark and light backgrounds, PNG, download on the live site</span>'
         zipb = '<button type="button" class="btn" disabled>Download the press kit (ZIP)</button>'
@@ -1009,7 +1213,7 @@ def page_press(m):
   <div class="rv">
     <div class="dl-row"><div><b>Logo files</b><p class="small mute" style="margin:4px 0 0">The chrome logo, cut out for dark and light backgrounds</p></div><div class="btns" style="margin:0">{logos}</div></div>
     <div class="dl-row"><div><b>Brand colors</b><p class="small mute" style="margin:4px 0 0">Black #000000, chrome #C2C2C6, white #FFFFFF, with the disc’s light: cyan #3FCFEF, blue #4355D6, violet #6757D5, gold #F0CD51</p></div><div class="swatches"><i style="background:#000"></i><i style="background:#C2C2C6"></i><i style="background:#fff"></i><i style="background:#3FCFEF"></i><i style="background:#4355D6"></i><i style="background:#6757D5"></i><i style="background:#F0CD51"></i></div></div>
-    <div class="dl-row"><div><b>Artist one sheets</b><p class="small mute" style="margin:4px 0 0">Baloww and Biig Geech</p></div><span class="ph-tag" style="position:static">To add</span></div>
+    <div class="dl-row"><div style="flex:1 1 100%"><b>Press kit for each artist and producer</b><p class="small mute" style="margin:4px 0 0">A branded one-page PDF with the bio, facts, releases and links</p><div class="mp-press">{kits}</div></div></div>
   </div>
   <div class="btns">{zipb}</div>
 </div></section>
@@ -1196,6 +1400,8 @@ def build_site(out):
         for code, a in BEAT_AUDIO.items():
             shutil.copy(a, out / "assets" / "beats" / (code + a.suffix.lower()))
     shutil.copytree(SRC / "assets" / "logo", out / "assets" / "logo")
+    if PRESS_KITS.is_dir():
+        shutil.copytree(PRESS_KITS, out / "assets" / "press" / "kits")
     facts_txt = "4700 Enterprises press kit\n\nShort description\n" + C.PRESS_SHORT + "\n\nLong description\n" + C.PRESS_LONG + "\n\nFact sheet\n" + "\n".join(f"{k}: {v}" for k, v in C.FACTS) + "\n\nFounders\n" + "\n".join(f"{n}, {r}: {b}" for n, r, b in C.FOUNDERS) + "\n"
     with zipfile.ZipFile(out / "assets" / "press" / "4700-enterprises-press-kit.zip", "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("4700-enterprises-press-kit.txt", facts_txt)
@@ -1204,7 +1410,8 @@ def build_site(out):
     (out / "css" / "site.css").write_text(TOKENS + "\n" + logo_vars(False) + "\n" + CSS)
     (out / "js" / "site.js").write_text(JS)
     cfg = {"formEndpoint": FORM_ENDPOINT, "checkout": False, "email": C.EMAIL}
-    for pid, title, desc in PAGES + [("404", "Page not found | 4700 Enterprises", "Page not found.")]:
+    members = member_pages()
+    for pid, title, desc in PAGES + members + [("404", "Page not found | 4700 Enterprises", "Page not found.")]:
         fname = "index.html" if pid == "home" else pid + ".html"
         path = "/" if pid == "home" else "/" + pid
         canon = f'<link rel="canonical" href="{C.SITE_URL}{path}"><meta property="og:url" content="{C.SITE_URL}{path}">' if pid != "404" else '<meta name="robots" content="noindex">'
@@ -1214,13 +1421,13 @@ def build_site(out):
         canon += '<script defer src="/_vercel/insights/script.js"></script>'
         og = canon + f'''<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="{C.SITE_URL}/assets/logo/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/logo/icon-180.png">'''
-        body = BODIES[pid](m) if pid in BODIES else phead(m, "404", "Page not found", "That page isn’t here. Try the home page.") + f'<section class="band"><div class="wrap">{btn("Go home", "index.html")}</div></section>'
+        body = BODIES[pid](m) if pid in BODIES else page_member(m, pid) if pid in C.PEOPLE else phead(m, "404", "Page not found", "That page isn’t here. Try the home page.") + f'<section class="band"><div class="wrap">{btn("Go home", "index.html")}</div></section>'
         doc = head(title, desc, og) + f'''
 <link rel="stylesheet" href="css/site.css">
 <script>window.SITE_CONFIG = {json.dumps(cfg)};</script>
 </head>
 <body>
-{header(m, pid)}
+{header(m, "roster" if pid in C.PEOPLE else pid)}
 <main id="main">{body}</main>
 {footer(m)}
 {CART.replace("POLLINK", m.link("policies"))}
@@ -1230,7 +1437,7 @@ def build_site(out):
 </html>
 '''
         (out / fname).write_text(doc)
-    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'  <url><loc>{C.SITE_URL}{"/" if pid == "home" else "/" + pid}</loc></url>\n' for pid, _, _ in PAGES) + '</urlset>\n')
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f'  <url><loc>{C.SITE_URL}{"/" if pid == "home" else "/" + pid}</loc></url>\n' for pid, _, _ in PAGES + members) + '</urlset>\n')
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {C.SITE_URL}/sitemap.xml\n")
 
 

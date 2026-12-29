@@ -1,13 +1,15 @@
 {
   "title": "Tips & Temptation",
   "artists": [
+    "nayla-sky",
     "suppa"
   ],
-  "credit": "Suppa",
+  "credit": "Nayla Sky with Suppa",
   "year": 2026,
   "kind": "Single",
   "video": false,
   "cover": "/src/photos/cover-tips-temptation.jpg",
   "spotify": "https://open.spotify.com/album/2Hxmko5NHaBFz5MpRJx4MI",
-  "order": 12
+  "order": 12,
+  "apple_music": "https://music.apple.com/us/album/6798417742"
 }

@@ -211,7 +211,7 @@ STORY = [
     ("2027", "More than a label", "For our tenth year, 4700 is becoming a media company. The label stays at the center, with Biig Geech and Baloww leading the music and our producers behind them. Around it, we are opening a beat store and sample packs, offering studio engineering, marketing, creative brokering, project management and artist management to artists inside and outside the roster, and building AI tools for independent artists. Same family, bigger doors."),
 ]
 
-PRESS_SHORT = "4700 Enterprises is an independent media company from South Florida, founded in 2017 by Shekelton \u201cBlackmon Don\u201d Jean and Tavares \u201cSuppa\u201d Kidd. Home to artists Baloww and Biig Geech and a team of six producers, 4700 also runs a beat store, creative services and AI tools for independent artists."
+PRESS_SHORT = "4700 Enterprises is an independent media company from South Florida, founded in 2017 by Shekelton \u201cBlackmon Don\u201d Jean and Tavares \u201cSuppa\u201d Kidd. Home to artists Baloww, Biig Geech and Nayla Sky and a team of six producers, 4700 also runs a beat store, creative services and AI tools for independent artists."
 PRESS_LONG = "Founded in 2017 by producers Shekelton \u201cBlackmon Don\u201d Jean and Tavares \u201cSuppa\u201d Kidd, 4700 Enterprises started as an independent label with a simple goal: sign, develop and release independent talent the right way. Its producer team, including Flaco Royale, Timothy Branch, CJ Ali and Miik, shaped a warm, clear, hard hitting hip hop sound. In 2023 the label signed its first recording artists, Baloww and Biig Geech, who went on to release 5 albums and 24 singles between them from 2024 to 2026. In 2027, its tenth year, 4700 became a media company, adding a beat store, creative services and AI tools."
 
 FACTS = [
@@ -398,7 +398,7 @@ HOME_COPY = {
 
 # a short hook under each page title
 HOOKS = {
-    "roster": "Two voices. Six producers. One family.",
+    "roster": "Three voices. Six producers. One family.",
     "releases": "Every album and single since 2017, in one place.",
     "beats": "Lease today. Record tonight.",
     "merch": "Wear the label.",
@@ -545,7 +545,7 @@ APPLE_ARTIST = {
 HERO = {
     "title": "Made in|South Florida.|Played|everywhere.",
     "rot_lead": "We make",
-    "lead": "Two Miami producers started 4700 in 2017. Seventy-five releases later, we make records, sell beats and merch, and back independent artists.",
+    "lead": "Two Miami producers started 4700 in 2017. Eighty-six releases later, we make records, sell beats and merch, and back independent artists.",
 }
 
 # Photos that are black and white files (crops from the Dec 15 designs). On hover they take a holo tint until the color originals arrive.
@@ -557,4 +557,7 @@ BW_PHOTOS = {'artist-baloww', 'artist-biig-geech', 'baloww-outside', 'f-blackmon
 # See src/cms_content.py for the list. PHOTO_FILES maps photo names to files that aren't .jpg.
 PHOTO_FILES = {}
 from cms_content import apply as _cms_apply  # noqa: E402
+FEATURED = {}
+APPLE_ALBUM = {}
+
 _cms_apply(globals())
