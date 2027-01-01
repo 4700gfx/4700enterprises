@@ -65,7 +65,9 @@ export async function fulfill(session, origin) {
         email: session.customer_details?.email || undefined, phone: session.customer_details?.phone || undefined },
       found,
       shipping: { method: (typeof rate === 'object' && rate?.metadata?.printful_method) || 'STANDARD', amount: session.shipping_cost?.amount_total },
-      confirm: process.env.PRINTFUL_CONFIRM === '1',
+      // live paid orders go straight to production at Printful; test-mode orders stay drafts (no Printful charge).
+      // PRINTFUL_CONFIRM=0 keeps live orders as drafts too.
+      confirm: session.livemode === true && process.env.PRINTFUL_CONFIRM !== '0',
     });
     out.printful = { id: order?.id, status: order?.status };
     mark.printful_order = String(order?.id || 'sent');

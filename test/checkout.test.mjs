@@ -225,7 +225,7 @@ test('merch order: shipping quote, checkout with Printful shipping, Printful dra
   assert.equal(res.status, 200, JSON.stringify(out));
   assert.equal(printfulOrders.length, 1);
   const po = printfulOrders[0];
-  assert.equal(po.status, 'draft', 'drafts unless PRINTFUL_CONFIRM=1');
+  assert.equal(po.status, 'draft', 'test-mode orders stay drafts');
   assert.equal(po.body.external_id, 'pi_3Abc123Def456Ghi789Jkl0');
   assert.deepEqual(po.body.items.map(i => [i.sync_variant_id, i.quantity, i.retail_price]), [[1001, 2, '47.95'], [2001, 1, '27.50']]);
   assert.equal(po.body.recipient.zip, '33101');
@@ -276,4 +276,15 @@ test('merch comes from the Printful store: a product added only in Printful can 
   res = await get(order, '?session_id=' + id);
   assert.equal(res.status, 200);
   assert.equal(printfulOrders.at(-1).body.items[0].sync_variant_id, 3001);
+});
+
+test('a live paid merch order is submitted to Printful for fulfillment right away', async () => {
+  let res = await post(checkout, { items: [{ kind: 'merch', id: 'PF-02', color: 'Black', size: 'M', qty: 1 }], ship: { country: 'US', state: 'FL', zip: '33101' } });
+  const id = (await res.json()).url.split('/').pop();
+  pay(id); sessions[id].s.livemode = true;
+  const ev = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id } } });
+  res = await post(webhook, ev, { 'stripe-signature': signed(ev) });
+  assert.equal(res.status, 200);
+  assert.equal(printfulOrders.at(-1).status, 'pending', 'confirmed, not a draft');
+  assert.equal(calls.filter(c => c.host === 'api.printful.com' && c.path === '/orders' && c.m === 'POST').length, 1);
 });

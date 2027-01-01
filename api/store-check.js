@@ -16,7 +16,7 @@ export async function GET() {
     download_secret: (env.DOWNLOAD_SECRET || '').length >= 24,
     blob_store: !!(env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN),
     printful_token: !!env.PRINTFUL_API_TOKEN,
-    printful_auto_confirm: env.PRINTFUL_CONFIRM === '1',
+    printful_auto_submit: env.PRINTFUL_CONFIRM === '0' ? 'off' : 'live orders only (test orders stay drafts)',
     order_email: emailReady(),
     // where this check is running, and which setting names it can see (names only, never values),
     // so a setting saved for another environment or under a slightly different name shows up
