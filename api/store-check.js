@@ -1,7 +1,7 @@
 // GET /api/store-check  ->  what checkout still needs, as yes/no answers (never shows a key or a secret).
 // Open it on the preview address after adding the settings in Vercel.
 import { storeCatalog } from './_lib/store.js';
-import { filesFor, filesPresent, fileLocation } from './_lib/delivery.js';
+import { filesFor, filesPresent, fileLocation, allFiles } from './_lib/delivery.js';
 import { findVariant } from './_lib/printful.js';
 import { emailReady } from './_lib/email.js';
 import { json } from './_lib/http.js';
@@ -36,6 +36,7 @@ export async function GET() {
       ];
       const have = await filesPresent(want);
       report.files_missing = want.filter(n => !have[n]);
+      report.files_in_store = await allFiles();
       // try the real download path for the first beat file, the way a buyer's link does
       const first = want[0];
       if (first) {

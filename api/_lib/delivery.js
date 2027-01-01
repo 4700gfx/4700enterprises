@@ -82,3 +82,16 @@ export async function filesPresent(names) {
   } while (cursor);
   return Object.fromEntries(names.map(n => [n, have.has(n)]));
 }
+
+// every file in the store (names and sizes only), for the store check page
+export async function allFiles() {
+  const { list } = await blob();
+  const out = [];
+  let cursor;
+  do {
+    const r = await list({ cursor, limit: 1000 });
+    r.blobs.forEach(b => out.push(`${b.pathname} (${(b.size / 1048576).toFixed(1)} MB)`));
+    cursor = r.hasMore ? r.cursor : null;
+  } while (cursor);
+  return out.sort();
+}
