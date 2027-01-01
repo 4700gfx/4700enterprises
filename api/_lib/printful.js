@@ -64,10 +64,44 @@ export async function findVariant(item, color, size) {
   if (!pid) return null;
   const vs = (await productVariants(pid)).filter(v => !v.is_ignored);
   const c = norm(color), s = norm(size);
-  const byFields = vs.find(v => norm(v.color) === c && norm(v.size) === s);
-  if (byFields) return byFields;
-  // older variants only carry "Product / Color / Size" in the name
-  return vs.find(v => { const parts = String(v.name || '').split('/').map(norm); return parts.includes(c) && parts.includes(s); }) || null;
+  return vs.find(v => { const [vc, vsz] = colorSize(v); return norm(vc) === c && norm(vsz) === s; }) || null;
+}
+
+// a variant's color and size; older variants only carry "Product / Color / Size" in the name.
+// Same rule as variant_color_size in src/printful_sync.py, so the site and checkout agree.
+export function colorSize(v) {
+  if (v.color && v.size) return [v.color, v.size];
+  const parts = String(v.name || '').split('/').map(x => x.trim());
+  if (parts.length >= 3) return [parts[parts.length - 2], parts[parts.length - 1]];
+  if (parts.length === 2) return [parts[1], 'One size'];
+  return [v.color || 'Default', v.size || 'One size'];
+}
+
+const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'XXXL', '4XL', '5XL', '6XL', 'OS', 'One size'];
+const sizeRank = s => (SIZE_ORDER.indexOf(s) < 0 ? 99 : SIZE_ORDER.indexOf(s));
+
+// every product in the Printful store as checkout merch, the same way the site build lists them
+// (src/printful_sync.py): content/merch entries matched by name keep their id and can hide a product.
+export async function printfulMerch(overrides = []) {
+  const byName = new Map(overrides.map(o => [norm(o.title), o]));
+  const out = {};
+  for (const p of await storeProducts()) {
+    if (p.is_ignored) continue;
+    const o = byName.get(norm(p.name)) || {};
+    if (o.hidden) continue;
+    const colors = [], prices = {};
+    for (const v of (await productVariants(String(p.id))).filter(v => !v.is_ignored)) {
+      const [c, s] = colorSize(v);
+      if (!colors.includes(c)) colors.push(c);
+      const cents = Math.round(parseFloat(v.retail_price || 0) * 100) || 0;
+      prices[s] = Math.max(prices[s] || 0, cents);
+    }
+    const sizes = Object.keys(prices).filter(s => prices[s] > 0).sort((a, b) => sizeRank(a) - sizeRank(b) || a.localeCompare(b));
+    if (!sizes.length) continue;
+    const id = o.id || `PF-${p.id}`;
+    out[id] = { id, title: p.name, category: o.category || '', colors, prices: Object.fromEntries(sizes.map(s => [s, prices[s]])), printful: String(p.id) };
+  }
+  return out;
 }
 
 // variants for every merch line, or a list of the ones that can't be found

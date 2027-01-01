@@ -93,7 +93,8 @@ export function loadCatalog({ fresh = false } = {}) {
   }
 
   const merch = {};
-  for (const m of folder('content/merch')) {
+  const merchRaw = folder('content/merch');
+  for (const m of merchRaw) {
     if (m.hidden) continue;
     merch[m.id] = {
       id: m.id, title: m.title, category: m.category || '', colors: m.colors || [],
@@ -101,6 +102,6 @@ export function loadCatalog({ fresh = false } = {}) {
       printful: m.printful_product || '',
     };
   }
-  cache = { tiers, beats, packs, merch };
+  cache = { tiers, beats, packs, merch, merchRaw };
   return cache;
 }

@@ -11,6 +11,9 @@ Built Dec 27, 2026 on the `checkout` branch. Nothing here changes the live site 
 - **Files** live in a private Vercel Blob store, named by beat code: `B-001.mp3`, `B-001.wav`, `B-001-trackouts.zip`, and `pack-<pack-name>.zip` (for example `pack-south-florida-heat.zip`, `pack-4700-drum-vault-vol-1.zip`). Basic gets the MP3, Premium MP3 + WAV, Unlimited MP3 + WAV + track outs. Blob's free plan holds 1 GB. For big track outs, keep the file in Google Drive or Dropbox and add a file `links.json` to the same Blob store: `{ "B-001-trackouts.zip": "https://..." }`.
 - **Store check**: open `/api/store-check` on the site. It answers yes/no for each setting (never shows a key), lists beat and pack files missing from Blob, and lists merch colors and sizes it can't find in Printful.
 
+## Merch comes from Printful
+With `PRINTFUL_API_TOKEN` set, every product in the Printful store shows on the Merch page, with Printful's colors, sizes, retail prices and mockups (src/printful_sync.py at build time, api/_lib/printful.js at checkout, same rules). After adding or changing a product in Printful, redeploy so the page picks it up. A file in content/merch with the same product name can set its order, tag, category or blank text, or hide it. Buyers always pay on this site; the paid order then goes to Printful, as a draft, or straight to production with `PRINTFUL_CONFIRM=1` (Printful then charges your Printful billing for each order right away).
+
 ## Settings in Vercel (Project > Settings > Environment Variables)
 Add them for **Preview** first (test keys), and for **Production** only when going live (live keys).
 

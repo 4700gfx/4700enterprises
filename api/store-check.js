@@ -1,6 +1,6 @@
 // GET /api/store-check  ->  what checkout still needs, as yes/no answers (never shows a key or a secret).
 // Open it on the preview address after adding the settings in Vercel.
-import { loadCatalog } from './_lib/catalog.js';
+import { storeCatalog } from './_lib/store.js';
 import { filesFor, filesPresent, fileLocation } from './_lib/delivery.js';
 import { findVariant } from './_lib/printful.js';
 import { emailReady } from './_lib/email.js';
@@ -8,7 +8,7 @@ import { json } from './_lib/http.js';
 
 export async function GET() {
   const env = process.env;
-  const c = loadCatalog();
+  const c = await storeCatalog();
   const key = env.STRIPE_SECRET_KEY || '';
   const report = {
     stripe_key: key.startsWith('sk_test_') || key.startsWith('rk_test_') ? 'test' : key.startsWith('sk_live_') || key.startsWith('rk_live_') ? 'live' : 'missing',
@@ -24,6 +24,8 @@ export async function GET() {
     branch: env.VERCEL_GIT_COMMIT_REF || 'unknown',
     checkout_live: env.CHECKOUT_LIVE === '1',
     setting_names_seen: Object.keys(env).filter(k => /stripe|printful|download|checkout|blob|resend|email_from|ship_countries|site_url/i.test(k) && !/^VERCEL_/.test(k)).sort(),
+    merch_from: c.merchFrom || 'content/merch',
+    merch_items: Object.values(c.merch).map(m => m.title),
     catalog: { tiers: Object.keys(c.tiers), beats: Object.keys(c.beats).length, packs: Object.keys(c.packs).length, merch: Object.keys(c.merch).length },
   };
   if (report.blob_store) {

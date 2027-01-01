@@ -1,5 +1,5 @@
 // POST /api/checkout  { items: [...cart], ship: { country, state, zip } }  ->  { url } of a Stripe Checkout page
-import { loadCatalog } from './_lib/catalog.js';
+import { storeCatalog } from './_lib/store.js';
 import { priceCart, CartError } from './_lib/pricing.js';
 import { stripe } from './_lib/stripe.js';
 import { variantsFor, shippingQuote } from './_lib/printful.js';
@@ -8,7 +8,7 @@ import { json, originOf, shipCountries } from './_lib/http.js';
 export async function POST(request) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Bad request.' }, 400); }
-  const catalog = loadCatalog();
+  const catalog = await storeCatalog();
   let cart;
   try { cart = priceCart(body.items, catalog); } catch (e) {
     if (e instanceof CartError) return json({ error: e.message }, 400);

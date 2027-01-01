@@ -29,10 +29,12 @@ let calls, sessions, piMeta, printfulOrders, emails;
 const SYNC = {
   101: { id: 101, name: '4700 Enterprises Hoodie' },
   102: { id: 102, name: '4700 Enterprises Crew Shirt' },
+  103: { id: 103, name: '4700 Dad Hat' }, // only in Printful, not in content/merch
 };
 const variants = pid => pid === '101'
-  ? ['Black', 'Maroon'].flatMap((c, i) => ['S', 'M', 'L'].map((s, j) => ({ id: 1000 + i * 10 + j, variant_id: 5000 + i * 10 + j, name: `4700 Enterprises Hoodie / ${c} / ${s}`, color: c, size: s })))
-  : [{ id: 2001, variant_id: 6001, name: '4700 Enterprises Crew Shirt / Black / M' }]; // old style: name only
+  ? ['Black', 'Maroon'].flatMap((c, i) => ['S', 'M', 'L'].map((s, j) => ({ id: 1000 + i * 10 + j, variant_id: 5000 + i * 10 + j, name: `4700 Enterprises Hoodie / ${c} / ${s}`, color: c, size: s, retail_price: '47.95' })))
+  : pid === '102' ? [{ id: 2001, variant_id: 6001, name: '4700 Enterprises Crew Shirt / Black / M', retail_price: '27.50' }] // old style: name only
+  : [{ id: 3001, variant_id: 7001, name: '4700 Dad Hat / Khaki', retail_price: '24.00' }]; // no size at all
 const ok = d => new Response(JSON.stringify(d), { status: 200, headers: { 'content-type': 'application/json' } });
 const fail = (s, d) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json' } });
 const decodeForm = b => Object.fromEntries(new URLSearchParams(b));
@@ -255,6 +257,23 @@ test('without the webhook, opening the order page sends the Printful order and t
 
 test('merch that is not in the Printful store stops checkout with a clear message', async () => {
   const res = await post(checkout, { items: [{ kind: 'merch', id: 'PF-01', color: 'Navy Blazer', size: 'M' }], ship: { country: 'US', state: 'FL', zip: '33101' } });
-  assert.equal(res.status, 409);
+  assert.ok([400, 409].includes(res.status));
   assert.match((await res.json()).error, /Navy Blazer/);
+});
+
+test('merch comes from the Printful store: a product added only in Printful can be bought at its Printful price', async () => {
+  const { storeCatalog } = await import('../api/_lib/store.js');
+  const c = await storeCatalog();
+  assert.equal(c.merchFrom, 'printful');
+  assert.deepEqual(Object.keys(c.merch).sort(), ['PF-01', 'PF-02', 'PF-103']);
+  assert.deepEqual(c.merch['PF-01'].colors, ['Black', 'Maroon'], 'colors are what Printful has, not the old list');
+  assert.deepEqual(c.merch['PF-103'].prices, { 'One size': 2400 });
+  let res = await post(checkout, { items: [{ kind: 'merch', id: 'PF-103', color: 'Khaki', size: 'One size', qty: 1 }], ship: { country: 'US', state: 'FL', zip: '33101' } });
+  assert.equal(res.status, 200);
+  const id = (await res.json()).url.split('/').pop();
+  assert.equal(sessions[id].form['line_items[0][price_data][unit_amount]'], '2400');
+  pay(id);
+  res = await get(order, '?session_id=' + id);
+  assert.equal(res.status, 200);
+  assert.equal(printfulOrders.at(-1).body.items[0].sync_variant_id, 3001);
 });

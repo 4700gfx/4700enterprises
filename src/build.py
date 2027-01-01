@@ -976,6 +976,25 @@ def page_beats(m):
 COLOR_HEX = {"Black": "#0b0b0c", "White": "#f4f4f5", "Silver": "#b9b9be", "Carbon Grey": "#55575b", "Charcoal Heather": "#3f4044", "Maroon": "#5a1a28", "Navy Blazer": "#1e2440", "Team Royal": "#1d3d8c"}
 
 
+def _sync_printful():
+    """Merch from the Printful store when the build has PRINTFUL_API_TOKEN (see src/printful_sync.py)."""
+    import printful_sync
+    over = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "content" / "merch").glob("*.json"))]
+    got = printful_sync.apply(C, over)
+    if not got:
+        return {}
+    photos, hexes = got
+    for c, h in hexes.items():
+        COLOR_HEX.setdefault(c, h)
+    return photos
+
+
+PF_PHOTOS = _sync_printful()
+for _p in C.MERCH:
+    for _c in _p[4]:
+        COLOR_HEX.setdefault(_c, "#77787d")
+
+
 def merch_svg(shape, color="Black"):
     """A flat drawn mockup of the product, with the CD mark from the logo. Real product photos replace these."""
     f = COLOR_HEX.get(color, "#0b0b0c")
@@ -1000,9 +1019,20 @@ def prod_img(m, p, color=None):
     """The Printful mockup photo where one exists for that color, else the drawn mockup."""
     pid, t, cat, prices, colors, tag, shape, ph_, blank = p
     color = color or colors[0]
+    if (pid, color) in PF_PHOTOS:
+        return f'<img src="{e(PF_PHOTOS[(pid, color)])}" alt="{e(t)} in {e(color)}, Printful mockup" loading="lazy" decoding="async">'
     if ph_ and ph_[0] == color:
         return f'<img src="{m.photo_src(ph_[1])}" alt="{e(t)} in {e(color)}, Printful mockup" loading="lazy" decoding="async">'
     return merch_svg(shape, color)
+
+
+def feature_lead(p):
+    """The approved line for the store hoodie; a plain line for any other product from Printful."""
+    if p[4] == ["Black", "Maroon", "Navy Blazer", "Team Royal"] and "hood" in p[1].lower():
+        return "A premium pullover hoodie with the 4700 mark, in black, maroon, navy and royal."
+    cs = [c.lower() for c in p[4]]
+    colors = cs[0] if len(cs) == 1 else ", ".join(cs[:-1]) + " and " + cs[-1]
+    return e(f"{p[1]}, printed to order with the 4700 mark, in {colors}.")
 
 
 def page_merch(m):
@@ -1020,7 +1050,7 @@ def page_merch(m):
         sw = "".join(f'<i style="background:{COLOR_HEX[c]}" title="{e(c)}"></i>' for c in colors)
         tg = f'<span class="tag">{e(tag)}</span>' if tag else ""
         alts = "".join(f'<template data-c="{e(c)}">{prod_img(m, p, c)}</template>' for c in colors)
-        photo_cls = " has-photo" if ph_ and ph_[0] == colors[0] else ""
+        photo_cls = " has-photo" if (ph_ and ph_[0] == colors[0]) or (pid, colors[0]) in PF_PHOTOS else ""
         sizes = list(prices)
         cards += f'''<article class="prod rv" style="--d:{i % 3}" data-item data-tags="{slug(cat)}" data-kind="all" data-text="{e((t + " " + cat + " " + " ".join(colors)).lower())}" data-prod="{data}" tabindex="0">
   <div class="prod-img{photo_cls}">{tg}{prod_img(m, p)}<span class="quick">Quick view</span>{alts}</div>
@@ -1028,17 +1058,17 @@ def page_merch(m):
   <div class="swatch">{sw}<span class="small mute">{len(colors)} color{"s" if len(colors) > 1 else ""} · {e(sizes[0])} to {e(sizes[-1])}</span></div>
 </article>'''
     ncol, mcol = merch_colors()
-    hoodie = C.MERCH[0]
+    hoodie = next((p for p in C.MERCH if "hood" in p[1].lower()), C.MERCH[0])
     hsw = "".join(f'<i style="background:{COLOR_HEX[c]}" title="{e(c)}"></i>' for c in hoodie[4])
     return phead(m, "Merch", "Merch", "Hoodies, tees and long sleeves from the 4700 store.") + f'''
 <section class="band" aria-labelledby="dr-h" data-rail-label="The hoodie"><div class="wrap">
   <div class="drop rv">
-    <div class="drop-copy"><p class="label"><i></i>The hoodie · {len(hoodie[4])} colors</p><h2 class="display chrome" id="dr-h">{e(hoodie[1])}</h2>
-      <p class="lead">A premium pullover hoodie with the 4700 mark, in black, maroon, navy and royal. From {money(min(hoodie[3].values()))}.</p>
+    <div class="drop-copy"><p class="label"><i></i>{"The hoodie" if "hood" in hoodie[1].lower() else "Featured"} · {len(hoodie[4])} color{"s" if len(hoodie[4]) > 1 else ""}</p><h2 class="display chrome" id="dr-h">{e(hoodie[1])}</h2>
+      <p class="lead">{feature_lead(hoodie)} From {money(min(hoodie[3].values()))}.</p>
       <div class="swatch" style="margin:4px 0 18px">{hsw}</div>
-      <div class="btns">{btn("Shop the hoodie", m.link("merch", "shop"))}</div>
+      <div class="btns">{btn("Shop the hoodie" if "hood" in hoodie[1].lower() else "Shop the store", m.link("merch", "shop"))}</div>
     </div>
-    <div class="drop-art">{merch_svg(hoodie[6], "Black")}<span class="tag">{e(hoodie[1])}</span></div>
+    <div class="drop-art">{prod_img(m, hoodie)}<span class="tag">{e(hoodie[1])}</span></div>
   </div>
 </div></section>
 <section class="band grain" id="shop" aria-labelledby="sh-h" data-rail-label="Shop"><div class="wrap" data-filterable>

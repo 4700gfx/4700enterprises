@@ -1,5 +1,6 @@
 // What a paid Checkout Session turns into: download links for beats and packs, and a Printful order for merch.
 import { loadCatalog } from './catalog.js';
+import { storeCatalog } from './store.js';
 import { stripe, sessionLines } from './stripe.js';
 import { filesFor, downloadUrl } from './delivery.js';
 import { variantsFor, createOrder } from './printful.js';
@@ -50,7 +51,7 @@ export async function fulfill(session, origin) {
   const mark = {};
 
   if (view.merch.length && !done.printful_order) {
-    const catalog = loadCatalog();
+    const catalog = await storeCatalog();
     const merchLines = view.lines.filter(l => l.meta.kind === 'merch').map(l => ({ kind: 'merch', meta: l.meta, quantity: l.quantity, amount: Math.round(l.amount / l.quantity), name: l.name }));
     const { found, missing } = await variantsFor(merchLines, catalog);
     if (missing.length) throw new Error('Printful variant not found for ' + missing.join(', '));
