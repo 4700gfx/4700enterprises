@@ -236,6 +236,23 @@ test('merch order: shipping quote, checkout with Printful shipping, Printful dra
   assert.equal(printfulOrders.length, 1, 'no second Printful order');
 });
 
+test('without the webhook, opening the order page sends the Printful order and the email once', async () => {
+  const items = [{ kind: 'merch', id: 'PF-02', color: 'Black', size: 'M', qty: 1 }, { kind: 'lease', code: 'B-001', tier: 'basic' }];
+  let res = await post(checkout, { items, ship: { country: 'US', state: 'FL', zip: '33101' } });
+  const id = (await res.json()).url.split('/').pop();
+  pay(id);
+  res = await get(order, '?session_id=' + id);
+  assert.equal(res.status, 200);
+  assert.equal(printfulOrders.length, 1);
+  assert.equal(emails.length, 1);
+  assert.ok(piMeta.printful_order && piMeta.emailed === '1');
+  res = await get(order, '?session_id=' + id); // reload
+  const ev = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id } } });
+  await post(webhook, ev, { 'stripe-signature': signed(ev) }); // webhook arrives late
+  assert.equal(printfulOrders.length, 1);
+  assert.equal(emails.length, 1);
+});
+
 test('merch that is not in the Printful store stops checkout with a clear message', async () => {
   const res = await post(checkout, { items: [{ kind: 'merch', id: 'PF-01', color: 'Navy Blazer', size: 'M' }], ship: { country: 'US', state: 'FL', zip: '33101' } });
   assert.equal(res.status, 409);

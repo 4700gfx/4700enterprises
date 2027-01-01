@@ -34,6 +34,8 @@ The Blob store: Project > Storage > Create > Blob > Private, connect it to this 
 If the store check shows `running_in: preview` but `setting_names_seen` is empty, the settings are saved for Production only: edit each one, tick Preview, then redeploy the newest checkout build.
 
 ## Stripe webhook
+The order page also sends the Printful order and the email when the buyer lands on it, so a test order works without the webhook. For the live store, add the webhook anyway, in case a buyer closes the page before it loads. On the live domain there's no Vercel login in the way, so the bypass secret below isn't needed there.
+
 Stripe > Developers > Webhooks > Add endpoint (in test mode for testing):
 - URL: `https://<your site address>/api/stripe-webhook`
 - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`
