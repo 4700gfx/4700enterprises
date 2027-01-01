@@ -1827,6 +1827,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 @media (min-width: 900px) { .bd-cards { height: auto; } }
 .bd-cards span { top: 4%; }
 
+/* checkout: merch shipping fields in the cart, and the order page */
+.drawer .ship { display: grid; gap: 6px; }
+.drawer .ship-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+.drawer .ship select, .drawer .ship input { height: 40px; border-radius: var(--r-sm, 8px); border: 1px solid var(--c-graph); background: transparent; color: inherit; padding: 0 10px; font: inherit; font-size: 14px; }
+.drawer .ship select option { color: #111; }
+[data-mode="light"] .drawer .ship select, [data-mode="light"] .drawer .ship input { border-color: var(--c-line); }
+.drawer [data-checkout][disabled] { opacity: .6; cursor: progress; }
+.order { padding: clamp(20px, 4vw, 40px); display: grid; gap: 14px; }
+.order-list { list-style: none; margin: 0; padding: 0; }
+.order-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--c-line); }
+.order-list small { display: block; color: var(--c-mute, inherit); opacity: .8; margin-top: 2px; }
+.order-list .dl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
 /* ==========================================================================
    Round 12 (Dec 29, 2026): refinement layer.
    One motion system, page transitions, calmer reveals, complete interaction

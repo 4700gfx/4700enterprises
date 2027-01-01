@@ -321,6 +321,7 @@ collections:
             fields:
               - { name: title, label: Title, widget: string }
               - { name: text, label: Description, widget: string }
+              - { name: on_sale, label: On sale, widget: boolean, default: false, required: false, hint: "Turn on once the pack's ZIP is in the Blob file store, named pack-<pack-name>.zip (see CHECKOUT.md). Off shows Coming soon." }
           - name: faq
             label: Questions and answers
             widget: list

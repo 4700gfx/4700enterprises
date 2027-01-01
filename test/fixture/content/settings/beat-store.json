@@ -1,0 +1,73 @@
+{
+  "licenses": [
+    {
+      "name": "Basic lease",
+      "price": "$29.99",
+      "text": "MP3 file. Up to 25,000 streams and one music video. Good for demos and first releases.",
+      "button": ""
+    },
+    {
+      "name": "Premium lease",
+      "price": "$49.99",
+      "text": "WAV file. Up to 100,000 streams, one music video and paid live shows. Good for a full release.",
+      "button": ""
+    },
+    {
+      "name": "Unlimited lease",
+      "price": "$149.99",
+      "text": "WAV plus track outs (the separate parts of the beat). Unlimited streams, videos and shows.",
+      "button": ""
+    },
+    {
+      "name": "Exclusive",
+      "price": "from $499",
+      "text": "The beat is yours alone and comes off the store, with track outs included.",
+      "button": "Make an offer"
+    }
+  ],
+  "packs": [
+    {
+      "title": "4700 Drum Vault, Vol. 1",
+      "text": "The drums behind ten years of 4700 records",
+      "on_sale": true
+    },
+    {
+      "title": "South Florida Heat",
+      "text": "Hard hitting drums and percussion",
+      "on_sale": true
+    },
+    {
+      "title": "Sunday Sessions",
+      "text": "Soulful loops and keys, a nod to Suppa Sunday",
+      "on_sale": true
+    },
+    {
+      "title": "Earth Tones Kit",
+      "text": "One shots and textures in the spirit of Biig Geech’s new album",
+      "on_sale": true
+    },
+    {
+      "title": "Ten Year Kit",
+      "text": "A producer team pack with a sound from each 4700 producer",
+      "on_sale": true
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I get my files?",
+      "answer": "Right after checkout, by download link and email."
+    },
+    {
+      "question": "Can I upgrade my license later?",
+      "answer": "Yes. Email publishingfor4700@gmail.com with your order number and you only pay the difference."
+    },
+    {
+      "question": "Do I need to credit the producer?",
+      "answer": "Yes. Please credit as “Prod. by [producer name]” wherever the song is released."
+    },
+    {
+      "question": "What happens when I reach my stream limit?",
+      "answer": "Upgrade to the next license, and your song stays up."
+    }
+  ]
+}

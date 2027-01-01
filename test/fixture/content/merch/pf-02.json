@@ -1,0 +1,43 @@
+{
+  "title": "4700 Enterprises Crew Shirt",
+  "id": "PF-02",
+  "order": 2,
+  "category": "Tees",
+  "sizes": [
+    {
+      "size": "S",
+      "price": 27.5
+    },
+    {
+      "size": "M",
+      "price": 27.5
+    },
+    {
+      "size": "L",
+      "price": 27.5
+    },
+    {
+      "size": "XL",
+      "price": 27.5
+    },
+    {
+      "size": "2XL",
+      "price": 30.0
+    },
+    {
+      "size": "3XL",
+      "price": 32.5
+    }
+  ],
+  "colors": [
+    "Black",
+    "Carbon Grey",
+    "Charcoal Heather",
+    "White"
+  ],
+  "tag": "",
+  "shape": "tee",
+  "photo": "/src/photos/merch-crew-black.jpg",
+  "photo_color": "Black",
+  "blank": "Cotton Heritage MC1086 heavyweight T-shirt"
+}

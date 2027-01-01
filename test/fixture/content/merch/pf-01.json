@@ -1,0 +1,43 @@
+{
+  "title": "4700 Enterprises Hoodie",
+  "id": "PF-01",
+  "order": 1,
+  "category": "Hoodies",
+  "sizes": [
+    {
+      "size": "S",
+      "price": 47.95
+    },
+    {
+      "size": "M",
+      "price": 47.95
+    },
+    {
+      "size": "L",
+      "price": 47.95
+    },
+    {
+      "size": "XL",
+      "price": 47.95
+    },
+    {
+      "size": "2XL",
+      "price": 49.95
+    },
+    {
+      "size": "3XL",
+      "price": 51.95
+    }
+  ],
+  "colors": [
+    "Black",
+    "Maroon",
+    "Navy Blazer",
+    "Team Royal"
+  ],
+  "tag": "",
+  "shape": "hoodie",
+  "photo": "",
+  "photo_color": "",
+  "blank": "Cotton Heritage M2580 premium pullover hoodie"
+}

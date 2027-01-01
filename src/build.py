@@ -11,7 +11,7 @@ Writes:
 Content: content.py. Styles: site.css + palettes.css. Behavior: site.js.
 Tokens: ../4700-enterprises-logo/approved/tokens.css (design system v3).
 """
-import html, json, pathlib, re, shutil, sys, zipfile
+import html, json, os, pathlib, re, shutil, sys, zipfile
 
 SRC = pathlib.Path(__file__).resolve().parent
 ROOT = SRC.parent
@@ -19,6 +19,8 @@ sys.path.insert(0, str(SRC))
 import content as C  # noqa: E402
 
 FORM_ENDPOINT = "https://formspree.io/f/mkgjnbnr"  # Formspree form for the signup, contact and project forms (given by Shekelton Dec 27)
+CHECKOUT_LIVE = os.environ.get("CHECKOUT_LIVE") == "1"  # set in Vercel once Stripe and Printful keys are in (see CHECKOUT.md)
+TIER_KEYS = ["basic", "premium", "unlimited"]  # same order as the licenses; api/_lib/catalog.js uses these
 
 PALETTE = next((a for a in sys.argv[1:] if not a.startswith("--")), "chrome")
 LOGO_DIR = ROOT.parent / "4700-enterprises-logo" / "approved"
@@ -921,7 +923,7 @@ def page_beats(m):
     keys = sorted({b[4] for b in BEATS})
     gchips = '<button type="button" class="chip" data-filter="all" aria-pressed="true">All styles</button>' + "".join(f'<button type="button" class="chip" data-filter="{g.lower()}" aria-pressed="false">{e(g)}</button>' for g in genres)
     kopts = '<option value="all">Any key</option>' + "".join(f'<option value="{e(k.lower())}">{e(k)}</option>' for k in keys)
-    packs = "".join(f'<article class="card spot pack rv" style="--d:{i % 3}">{ph("Pack art to add", n)}<p class="label">P-0{i + 1}</p><h3 class="h3">{e(n)}</h3><p class="small mute">{e(d)}</p><div class="row2"><b>$24.99</b><button type="button" class="btn sm alt" data-pack="{e(n)}">Add to cart</button></div></article>' for i, (n, d) in enumerate(C.PACKS))
+    packs = "".join(f'<article class="card spot pack rv" style="--d:{i % 3}">{ph("Pack art to add", n)}<p class="label">P-0{i + 1}</p><h3 class="h3">{e(n)}</h3><p class="small mute">{e(d)}</p><div class="row2"><b>$24.99</b>{f'<button type="button" class="btn sm alt" data-pack="{e(n)}" data-cents="2499">Add to cart</button>' if n in getattr(C, "PACKS_ON_SALE", set()) else '<button type="button" class="btn sm alt" disabled>Coming soon</button>'}</div></article>' for i, (n, d) in enumerate(C.PACKS))
     faq = "".join(f"<details class='rv'><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in C.FAQ)
     code, t, pr, bpm, k, g, ln = FEATURED_BEAT
     return phead(m, "Beat store", "The 4700 beat store", "Beats and sample packs from the producers behind ten years of 4700 records. Pick a beat, pick a license, and start writing tonight.") + f'''
@@ -1042,7 +1044,7 @@ def page_merch(m):
 <section class="band grain" id="shop" aria-labelledby="sh-h" data-rail-label="Shop"><div class="wrap" data-filterable>
   {sec("01", "Shop", "Shop the store").replace('class="h1"', 'class="h1" id="sh-h"')}
   <div class="chips" role="group" aria-label="Filter by category">{chips}</div>
-  <p class="count" data-suffix=". Checkout to connect."></p>
+  <p class="count" data-suffix="{"." if CHECKOUT_LIVE else ". Checkout to connect."}"></p>
   <div class="prod-grid">{cards}</div>
   <p class="empty" hidden>Nothing here yet. New merch is on the way.</p>
 </div></section>
@@ -1256,7 +1258,7 @@ SHEETS = '''<dialog id="release" class="sheet" aria-labelledby="rs-t"><div class
 
 
 def sheets():
-    opts = "".join(f'<label class="opt"><input type="radio" name="tier" value="{e(n)}" data-cents="{cents(p)}"{" checked" if i == 1 else ""}><div><b>{e(n)}</b><span>{e(d.split(".")[0])}</span></div><b>{e(p)}</b></label>' for i, (n, p, d, x) in enumerate(C.LICENSES[:3]))
+    opts = "".join(f'<label class="opt"><input type="radio" name="tier" value="{e(n)}" data-tier="{TIER_KEYS[i]}" data-cents="{cents(p)}"{" checked" if i == 1 else ""}><div><b>{e(n)}</b><span>{e(d.split(".")[0])}</span></div><b>{e(p)}</b></label>' for i, (n, p, d, x) in enumerate(C.LICENSES[:3]))
     return SHEETS.replace("LICOPTS", opts).replace('<span class="wave" aria-hidden="true">WAVE</span>', wave(60, 5))
 
 
@@ -1275,7 +1277,17 @@ def page_policies(m):
 <section class="band" aria-label="Policies"><div class="wrap pol-wrap">{body}</div></section>'''
 
 
-BODIES = {"policies": page_policies, "home": page_home, "roster": page_roster, "releases": page_releases, "beats": page_beats, "merch": page_merch,
+US_STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR".split()
+STATE_OPTS = "".join(f'<option value="{x}">{x}</option>' for x in US_STATES)
+
+
+def page_order(m):
+    """The page Stripe sends buyers back to after paying. site.js fills it from /api/order."""
+    return phead(m, "Order", "Thanks for your order", "Your downloads are below and in your email. Merch is printed to order and ships with tracking.") + '''
+<section class="band" aria-label="Your order"><div class="wrap"><div class="order card" data-order aria-live="polite"><div data-order-body><p>Loading your order…</p></div></div></div></section>'''
+
+
+BODIES = {"order": page_order, "policies": page_policies, "home": page_home, "roster": page_roster, "releases": page_releases, "beats": page_beats, "merch": page_merch,
           "services": page_services, "about": page_about, "contact": page_contact, "press": page_press}
 
 
@@ -1365,7 +1377,8 @@ CART = '''<button class="cart-btn" type="button" aria-label="Open cart">Cart <b>
 <div class="shade"></div>
 <aside class="drawer" aria-label="Cart"><header><b>Your cart</b><button class="x" type="button" aria-label="Close cart">×</button></header>
 <ul></ul>
-<footer><div class="sum"><span>Subtotal</span><span data-sub></span></div><div class="sum"><span>Bundle: 3rd lease free</span><span data-free></span></div><div class="sum total"><span>Total</span><span data-total></span></div>
+<footer><div class="sum"><span>Subtotal</span><span data-sub></span></div><div class="sum"><span>Bundle: 3rd lease free</span><span data-free></span></div><div class="sum" data-ship-row hidden><span>Shipping</span><span data-ship-amt></span></div><div class="sum total"><span>Total</span><span data-total></span></div>
+<div class="ship" data-ship hidden><p class="note">Merch ships in the US. Add your state and ZIP to see shipping.</p><div class="ship-row"><select data-ship-state aria-label="State"><option value="">State</option>STATEOPTS</select><input data-ship-zip inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="ZIP code" aria-label="ZIP code"></div></div>
 <p class="note" data-hint></p><button class="btn" type="button" data-checkout>Checkout</button><p class="note">By checking out you agree to our <a href="POLLINK">store policies</a>. Prices in USD.</p><p class="note" data-co-msg hidden>Checkout opens here once Stripe is connected. Nothing is charged in this preview.</p></footer></aside>'''
 
 
@@ -1409,12 +1422,12 @@ def build_site(out):
             z.write(out / "assets" / "press" / dst, "logos/" + dst)
     (out / "css" / "site.css").write_text(TOKENS + "\n" + logo_vars(False) + "\n" + CSS)
     (out / "js" / "site.js").write_text(JS)
-    cfg = {"formEndpoint": FORM_ENDPOINT, "checkout": False, "email": C.EMAIL}
+    cfg = {"formEndpoint": FORM_ENDPOINT, "checkout": CHECKOUT_LIVE, "email": C.EMAIL}
     members = member_pages()
-    for pid, title, desc in PAGES + members + [("404", "Page not found | 4700 Enterprises", "Page not found.")]:
+    for pid, title, desc in PAGES + members + [("404", "Page not found | 4700 Enterprises", "Page not found."), ("order", "Your order | 4700 Enterprises", "Your 4700 Enterprises order and downloads.")]:
         fname = "index.html" if pid == "home" else pid + ".html"
         path = "/" if pid == "home" else "/" + pid
-        canon = f'<link rel="canonical" href="{C.SITE_URL}{path}"><meta property="og:url" content="{C.SITE_URL}{path}">' if pid != "404" else '<meta name="robots" content="noindex">'
+        canon = f'<link rel="canonical" href="{C.SITE_URL}{path}"><meta property="og:url" content="{C.SITE_URL}{path}">' if pid not in ("404", "order") else '<meta name="robots" content="noindex">'
         if pid == "home":
             org = {"@context": "https://schema.org", "@type": "Organization", "name": "4700 Enterprises", "legalName": "4700 Enterprises LLC", "url": C.SITE_URL, "logo": C.SITE_URL + "/assets/logo/icon-512.png", "email": C.EMAIL, "foundingDate": "2017", "description": C.PRESS_SHORT, "sameAs": [u for n, u, ok in C.SOCIALS if ok and u]}
             canon += '<script type="application/ld+json">' + json.dumps(org) + '</script>'
@@ -1430,7 +1443,7 @@ def build_site(out):
 {header(m, "roster" if pid in C.PEOPLE else pid)}
 <main id="main">{body}</main>
 {footer(m)}
-{CART.replace("POLLINK", m.link("policies"))}
+{CART.replace("POLLINK", m.link("policies")).replace("STATEOPTS", STATE_OPTS)}
 {sheets()}
 <script src="js/site.js"></script>
 </body>
@@ -1483,7 +1496,7 @@ def build_preview(out):
 <main id="main">
 {sections}</main>
 {footer(m)}
-{CART.replace("POLLINK", m.link("policies"))}
+{CART.replace("POLLINK", m.link("policies")).replace("STATEOPTS", STATE_OPTS)}
 {sheets()}
 <script>window.SITE_CONFIG = {json.dumps({"formEndpoint": FORM_ENDPOINT, "checkout": False, "email": C.EMAIL})};</script>
 <script>{JS}</script>

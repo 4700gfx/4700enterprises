@@ -144,6 +144,7 @@ def apply(ns):
     if b:
         ns["LICENSES"] = [(x["name"], x["price"], x["text"], x.get("button") or None) for x in b["licenses"]]
         ns["PACKS"] = [(x["title"], x["text"]) for x in b["packs"]]
+        ns["PACKS_ON_SALE"] = {x["title"] for x in b["packs"] if x.get("on_sale")}  # packs whose files are ready
         ns["FAQ"] = [(x["question"], x["answer"]) for x in b["faq"]]
 
     sv = _load("settings/services.json")

@@ -1,0 +1,9 @@
+{
+  "name": "4700enterprises-site",
+  "private": true,
+  "type": "module",
+  "description": "4700 Enterprises site. The pages are static (python3 src/build.py); api/ holds the checkout functions Vercel runs.",
+  "engines": { "node": "22.x" },
+  "scripts": { "test": "node --test test/checkout.test.mjs" },
+  "dependencies": { "@vercel/blob": "3.0.1" }
+}

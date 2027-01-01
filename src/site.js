@@ -1,5 +1,5 @@
 // 4700 Enterprises site behavior. Plain script, no build step.
-// SITE_CONFIG (set in each page): formEndpoint (empty = forms send nothing yet), checkout (false until Stripe), email.
+// SITE_CONFIG (set in each page): formEndpoint (empty = forms send nothing yet), checkout (on when the site is built with CHECKOUT_LIVE=1, see CHECKOUT.md), email.
 {
   const cfg = window.SITE_CONFIG || {};
   const $ = (s, el = document) => el.querySelector(s);
@@ -136,44 +136,132 @@
     apply();
   });
 
-  // cart: leases and sample packs. Buy any two leases, get a third free (cheapest of each three).
+  // cart: leases, sample packs and merch. Buy any two leases, get a third free (cheapest of each three).
+  // Each item keeps what checkout needs (beat code and tier, pack, product, color and size). The server prices it all again.
   const cartBtn = $('.cart-btn'), drawer = $('.drawer'), shade = $('.shade');
-  let cart = store.get('4700-cart', []);
+  const packId = t => String(t).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+  const valid = i => (i.kind === 'lease' && i.code && i.tier) || (i.kind === 'pack' && i.pack) || (i.kind === 'merch' && i.id && i.size && i.color);
+  let cart = store.get('4700-cart', []).filter(valid);
+  const ship = Object.assign({ country: 'US', state: '', zip: '' }, store.get('4700-ship', {}));
+  let shipQuote = null, quoteKey = '';
+  const hasMerch = () => cart.some(i => i.kind === 'merch');
   const totals = () => {
     const leases = cart.filter(i => i.kind === 'lease').map(i => i.price).sort((a, b) => b - a);
     const free = leases.filter((_, i) => i % 3 === 2).reduce((a, b) => a + b, 0);
     const sub = cart.reduce((a, i) => a + i.price, 0);
-    return { sub, free, total: sub - free };
+    const shipping = hasMerch() && shipQuote ? shipQuote.amount : 0;
+    return { sub, free, shipping, total: sub - free + shipping };
   };
+  const coMsg = (t, show = true) => { const m = drawer && $('[data-co-msg]', drawer); if (m) { m.textContent = t; m.hidden = !show; } };
   const renderCart = () => {
     if (!drawer) return;
     store.set('4700-cart', cart);
     const t = totals();
-    $('ul', drawer).innerHTML = cart.length ? cart.map((i, n) => `<li><div>${esc(i.name)}<small>${esc(i.note)}</small></div><span>${money(i.price)}</span><button class="rm" type="button" data-rm="${n}" aria-label="Remove ${esc(i.name)}">×</button></li>`).join('') : '<li><div>Your cart is empty.<small>Pick a beat or a sample pack.</small></div></li>';
+    $('ul', drawer).innerHTML = cart.length ? cart.map((i, n) => `<li><div>${esc(i.name)}<small>${esc(i.note)}</small></div><span>${money(i.price)}</span><button class="rm" type="button" data-rm="${n}" aria-label="Remove ${esc(i.name)}">×</button></li>`).join('') : '<li><div>Your cart is empty.<small>Pick a beat, a sample pack or some merch.</small></div></li>';
     $('[data-sub]', drawer).textContent = money(t.sub);
     $('[data-free]', drawer).textContent = '−' + money(t.free);
+    const sb = $('[data-ship]', drawer), sr = $('[data-ship-row]', drawer);
+    if (sb) sb.hidden = !hasMerch();
+    if (sr) { sr.hidden = !hasMerch(); $('[data-ship-amt]', sr).textContent = shipQuote ? money(shipQuote.amount) : 'Add your ZIP'; }
     $('[data-total]', drawer).textContent = money(t.total);
     const leases = cart.filter(i => i.kind === 'lease').length;
     $('[data-hint]', drawer).textContent = leases % 3 === 2 ? 'Add one more lease and the cheapest of the three is free.' : 'Buy any two leases, get a third free.';
     if (cartBtn) { cartBtn.classList.toggle('on', cart.length > 0); $('b', cartBtn).textContent = cart.length; }
     $$('[data-open-cart] b').forEach(x => { x.textContent = '(' + cart.length + ')'; });
   };
-  const openCart = o => { drawer?.classList.toggle('open', o); shade?.classList.toggle('open', o); if (o) $('.x', drawer)?.focus(); };
+  // merch shipping: the cart asks for state and ZIP, and Printful's rate shows before checkout
+  const merchItems = () => {
+    const out = [];
+    for (const i of cart.filter(i => i.kind === 'merch')) {
+      const same = out.find(o => o.id === i.id && o.color === i.color && o.size === i.size);
+      if (same) same.qty++; else out.push({ kind: 'merch', id: i.id, color: i.color, size: i.size, qty: 1 });
+    }
+    return out;
+  };
+  const checkoutItems = () => [...cart.filter(i => i.kind !== 'merch').map(i => i.kind === 'lease' ? { kind: 'lease', code: i.code, tier: i.tier } : { kind: 'pack', pack: i.pack }), ...merchItems()];
+  const shipReady = () => /^[A-Z]{2}$/.test(ship.state) && /^\d{5}(-\d{4})?$/.test(ship.zip);
+  let quoteTimer = 0;
+  const requote = () => {
+    clearTimeout(quoteTimer);
+    if (!cfg.checkout || !hasMerch() || !shipReady()) { shipQuote = null; renderCart(); return; }
+    const key = JSON.stringify([merchItems(), ship]);
+    if (key === quoteKey && shipQuote) return;
+    quoteTimer = setTimeout(async () => {
+      try {
+        const r = await fetch('/api/shipping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: merchItems(), ship }) });
+        const d = await r.json();
+        if (r.ok) { shipQuote = d; quoteKey = key; coMsg('', false); } else { shipQuote = null; coMsg(d.error || 'Shipping will show at checkout.'); }
+      } catch (e) { shipQuote = null; }
+      renderCart();
+    }, 350);
+  };
+  if (drawer) {
+    const st = $('[data-ship-state]', drawer), zp = $('[data-ship-zip]', drawer);
+    if (st) st.value = ship.state;
+    if (zp) zp.value = ship.zip;
+    st?.addEventListener('change', () => { ship.state = st.value; store.set('4700-ship', ship); requote(); });
+    zp?.addEventListener('input', () => { ship.zip = zp.value.trim(); store.set('4700-ship', ship); requote(); });
+  }
+  const openCart = o => { drawer?.classList.toggle('open', o); shade?.classList.toggle('open', o); if (o) { $('.x', drawer)?.focus(); requote(); } };
   cartBtn?.addEventListener('click', () => openCart(true));
   $$('[data-open-cart]').forEach(x => x.addEventListener('click', () => openCart(true)));
   shade?.addEventListener('click', () => openCart(false));
   drawer && $('.x', drawer).addEventListener('click', () => openCart(false));
-  drawer?.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { cart.splice(+b.dataset.rm, 1); renderCart(); } });
+  drawer?.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { cart.splice(+b.dataset.rm, 1); renderCart(); requote(); } });
   addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
   const checkout = $('[data-checkout]');
-  checkout?.addEventListener('click', () => { if (!cfg.checkout) $('[data-co-msg]').hidden = false; });
+  checkout?.addEventListener('click', async () => {
+    if (!cfg.checkout) { coMsg('Checkout opens here once Stripe is connected. Nothing is charged in this preview.'); return; }
+    if (!cart.length) { coMsg('Your cart is empty.'); return; }
+    if (hasMerch() && !shipReady()) { coMsg('Add your state and ZIP code so we can work out shipping.'); $('[data-ship-zip]', drawer)?.focus(); return; }
+    checkout.disabled = true; const label = checkout.textContent; checkout.textContent = 'Opening checkout…'; coMsg('', false);
+    try {
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: checkoutItems(), ship: hasMerch() ? ship : undefined }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.url) { location.href = d.url; return; }
+      coMsg(d.error || 'Checkout couldn’t start. Please try again.');
+    } catch (e) { coMsg('Checkout couldn’t start. Check your connection and try again.'); }
+    checkout.disabled = false; checkout.textContent = label;
+  });
   renderCart();
-  window.__cart = { add(item) { cart.push(item); renderCart(); }, open: () => openCart(true) };
+  window.__cart = {
+    add(item) { cart.push(item); renderCart(); requote(); },
+    open: () => openCart(true),
+    clear() { cart = []; renderCart(); },
+    has: (code, tier) => cart.some(i => i.kind === 'lease' && i.code === code && i.tier === tier),
+  };
+  if (new URLSearchParams(location.search).get('checkout') === 'cancelled') setTimeout(() => window.__toast && window.__toast('Checkout cancelled. Your cart is still here.'), 600);
 
   $$('[data-pack]').forEach(b => b.addEventListener('click', () => {
-    cart.push({ kind: 'pack', name: b.dataset.pack, note: 'Sample pack', price: 2499 });
+    const id = packId(b.dataset.pack);
+    if (cart.some(i => i.kind === 'pack' && i.pack === id)) { openCart(true); return; }
+    cart.push({ kind: 'pack', pack: id, name: b.dataset.pack, note: 'Sample pack', price: +(b.dataset.cents || 2499) });
     renderCart(); window.__toast && window.__toast('Added ' + b.dataset.pack); b.textContent = 'Added'; setTimeout(() => { b.textContent = 'Add to cart'; }, 1500);
   }));
+
+  // order page: downloads and merch for a finished checkout
+  const ord = $('[data-order]');
+  if (ord) {
+    const sid = new URLSearchParams(location.search).get('session_id');
+    const show = h => { $('[data-order-body]', ord).innerHTML = h; };
+    const load = async (tries = 0) => {
+      if (!sid) { show('<p>No order to show. If you just paid, check your email for your links.</p>'); return; }
+      try {
+        const r = await fetch('/api/order?session_id=' + encodeURIComponent(sid));
+        const d = await r.json();
+        if (r.status === 202 && tries < 10) { show(`<p>${esc(d.message)}</p>`); setTimeout(() => load(tries + 1), 3000); return; }
+        if (!r.ok) { show(`<p>${esc(d.error || d.message || 'We couldn’t load this order.')}</p>`); return; }
+        window.__cart?.clear();
+        const dl = d.digital.map(x => `<li><div><b>${esc(x.name)}</b>${x.credit ? `<small>Credit: ${esc(x.credit)}</small>` : ''}${x.terms ? `<small>${esc(x.terms)}</small>` : ''}</div><div class="dl">${x.files.map(f => `<a class="btn sm" href="${esc(f.url)}">Download ${esc(f.label)}</a>`).join('')}</div></li>`).join('');
+        const mh = d.merch.map(x => `<li><div><b>${esc(x.name)}</b><small>× ${x.quantity} · printed to order, tracking comes by email</small></div></li>`).join('');
+        show(`<p class="label">Order ${esc(d.orderNo)} · ${money(d.total)} USD</p>
+${d.digital.length ? `<h2 class="h3">Your downloads</h2><ul class="order-list">${dl}</ul><p class="small mute">Links work for 30 days${d.email ? ' and we also sent them to ' + esc(d.email) : ''}.</p>` : ''}
+${d.merch.length ? `<h2 class="h3">Merch</h2><ul class="order-list">${mh}</ul>` : ''}
+<p class="small mute">Questions or a missing file? Email ${esc(d.support)} with your order number.</p>`);
+      } catch (e) { show('<p>We couldn’t load this order. Refresh the page, or check your email for your links.</p>'); }
+    };
+    load();
+  }
 
   // forms: email signup, project intake, contact
   for (const f of $$('form[data-form]')) {
@@ -310,8 +398,9 @@
     $$('input[name=tier]', bs).forEach(r => r.addEventListener('change', total));
     $('[data-b-add]', bs).addEventListener('click', () => {
       const r = $('input[name=tier]:checked', bs);
-      window.__cart?.add({ kind: 'lease', name: curBeat.t, note: r.value, price: +r.dataset.cents });
-      bs.close(); window.__toast('Added ' + curBeat.t);
+      const same = window.__cart?.has?.(curBeat.code, r.dataset.tier);
+      if (!same) window.__cart?.add({ kind: 'lease', code: curBeat.code, tier: r.dataset.tier, name: curBeat.t, note: r.value, price: +r.dataset.cents });
+      bs.close(); window.__toast(same ? curBeat.t + ' is already in your cart' : 'Added ' + curBeat.t);
     });
   }
   document.addEventListener('click', e => {
@@ -472,7 +561,7 @@
     if (q) { qty = Math.max(1, Math.min(10, qty + +q.dataset.q)); sync(); }
   });
   $('[data-p-add]', ps)?.addEventListener('click', () => {
-    for (let i = 0; i < qty; i++) window.__cart?.add({ kind: 'merch', name: cur.t, note: [color, size].filter(Boolean).join(' · '), price: unit() });
+    for (let i = 0; i < qty; i++) window.__cart?.add({ kind: 'merch', id: cur.id, color, size, name: cur.t, note: [color, size].filter(Boolean).join(' · '), price: unit() });
     ps.close(); window.__toast && window.__toast('Added ' + cur.t);
   });
   document.addEventListener('click', e => { const card = e.target.closest('.prod'); if (card) openProd(card); });
