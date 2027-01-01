@@ -38,8 +38,9 @@ export async function GET() {
       report.files_missing = want.filter(n => !have[n]);
       report.files_in_store = await allFiles();
       // try the real download path for the first beat file, the way a buyer's link does
-      const first = want[0];
-      if (first) {
+      const first = want.find(n => have[n]);
+      if (!first) report.download_test = 'no buyer files in the store yet';
+      else {
         try {
           const url = await fileLocation(first);
           const r = await fetch(url, { method: 'HEAD' });

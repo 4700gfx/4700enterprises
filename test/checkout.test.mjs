@@ -89,7 +89,7 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (u.host === 'api.resend.com') { emails.push(JSON.parse(init.body)); return ok({ id: 'em_1' }); }
   if (u.host.endsWith('blob.vercel-storage.com') && u.pathname === '/links.json') return ok({ 'B-001-trackouts.zip': 'https://drive.example.com/trackouts' });
-  if (u.host === 'vercel.com' && u.pathname === '/api/blob') return ok({ blobs: [{ pathname: 'B-001.mp3' }, { pathname: 'B-001.wav' }], hasMore: false });
+  if (u.host === 'vercel.com' && u.pathname === '/api/blob') return ok({ blobs: [{ pathname: 'beat-store/B-001.mp3' }, { pathname: 'B-001.wav' }], hasMore: false });
   throw new Error('unexpected fetch ' + url);
 };
 

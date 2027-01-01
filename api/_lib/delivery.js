@@ -60,9 +60,35 @@ async function linkOverrides() {
   return links;
 }
 
+// buyer files may sit at the top of the store or in one of these folders
+const FOLDERS = ['', 'beat-store/', 'beats/', 'beat-files/'];
+let paths = null, pathsAt = 0;
+async function storePaths() {
+  if (paths && Date.now() - pathsAt < 60 * 1000) return paths;
+  const { list } = await blob();
+  const have = new Set();
+  let cursor;
+  do {
+    const r = await list({ cursor, limit: 1000 });
+    r.blobs.forEach(b => have.add(b.pathname));
+    cursor = r.hasMore ? r.cursor : null;
+  } while (cursor);
+  paths = have; pathsAt = Date.now();
+  return have;
+}
+async function resolvePath(name) {
+  let have;
+  try { have = await storePaths(); } catch { return name; }
+  for (const f of FOLDERS) if (have.has(f + name)) return f + name;
+  const lower = name.toLowerCase();
+  for (const p of have) if (FOLDERS.some(f => p.toLowerCase() === f + lower)) return p;
+  return name;
+}
+
 export async function fileLocation(name) {
   const ov = (await linkOverrides())[name];
   if (ov && /^https:\/\//.test(ov)) return ov;
+  name = await resolvePath(name);
   const { issueSignedToken, presignUrl } = await blob();
   const until = Date.now() + 15 * 60 * 1000;
   const tok = await issueSignedToken({ pathname: name, operations: ['get'], validUntil: until });
@@ -72,15 +98,11 @@ export async function fileLocation(name) {
 
 // which of these file names are in the store (for the store check page)
 export async function filesPresent(names) {
-  const { list } = await blob();
-  const have = new Set(Object.keys(await linkOverrides()));
-  let cursor;
-  do {
-    const r = await list({ cursor, limit: 1000 });
-    r.blobs.forEach(b => have.add(b.pathname));
-    cursor = r.hasMore ? r.cursor : null;
-  } while (cursor);
-  return Object.fromEntries(names.map(n => [n, have.has(n)]));
+  const ov = await linkOverrides();
+  paths = null;
+  const have = await storePaths();
+  const found = n => ov[n] || [...have].some(p => FOLDERS.some(f => p.toLowerCase() === (f + n).toLowerCase()));
+  return Object.fromEntries(names.map(n => [n, !!found(n)]));
 }
 
 // every file in the store (names and sizes only), for the store check page
